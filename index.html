@@ -120,6 +120,16 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow:hi
 .reply b{flex:none;font:700 .68rem var(--f-num);letter-spacing:.06em;background:var(--accent);color:var(--accent-ink);border-radius:5px;padding:2px 5px;margin-top:2px}
 .icon-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (max-width:899px){
+  /* 가장 낮게 내린 상태: 손잡이 + 재생 줄만 */
+  .sheet.min{gap:6px;padding-block:4px calc(8px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0}
+  .sheet.min .ask,.sheet.min .route,.sheet.min .meta,.sheet.min .head,.sheet.min .scrub,.sheet.min .sheet-body{display:none!important}
+  .sheet.min .controls .icon-btn,.sheet.min .play{height:42px}
+  .sheet.min .play{padding:8px}
+  .sheet.min #restart{display:none}
+  .play{white-space:nowrap}
+  .sheet:not(.min) .more{display:none}
+  .sheet{touch-action:pan-x}
+  .sheet:not(.collapsed) .sheet-body{touch-action:pan-y}
   .sheet.collapsed .meta{display:none}
   .sheet:not(.collapsed){top:calc(env(safe-area-inset-top,0px) + 8vh);max-height:none}
   .sheet:not(.collapsed) .sheet-body{flex:1}
@@ -273,6 +283,7 @@ body.imm .banner .dist{font-size:1.05rem}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:24px;text-align:center}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (min-width:900px){
+  .more{display:none}
   .sheet{left:max(16px,env(safe-area-inset-left,0px));right:auto;top:16px;bottom:16px;width:360px;border-radius:18px;max-height:none;padding:16px 18px}
   .handle,.toggle{display:none}
   .sheet.collapsed .sheet-body{display:flex}
@@ -342,7 +353,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <button id="miniPlay" type="button" class="mp" aria-label="재생"><svg id="miniPlayIc" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
     <button id="miniVoice" type="button" aria-label="음성 안내" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
   </div>
-  <aside class="sheet collapsed" id="sheet">
+  <aside class="sheet collapsed min" id="sheet">
     <button class="handle-hit" id="handle" type="button" aria-label="설정·단계 펼치기"><span class="handle"></span></button>
     <div class="head">
       <div class="brand"><b>이음</b><span>끊기지 않는 환승 길안내</span></div>
@@ -364,6 +375,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <div class="meta" id="meta"></div>
     <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="경로 진행 위치">
     <div class="controls">
+      <button class="icon-btn more" id="moreBtn" type="button" aria-label="안내·설정 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
       <button class="icon-btn" id="restart" aria-label="처음부터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
       <button class="play" id="play"><svg id="playIc" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span id="playTx">미리보기 시작</span></button>
       <div class="seg speed" id="speed" role="group" aria-label="재생 속도">
@@ -1042,8 +1054,22 @@ $('#restart').addEventListener('click',()=>{st.t=0;st.snap=true;st.awaiting=fals
 $('#bNext').addEventListener('click',()=>{st.awaiting=false;st.playing=true;setPlay();});
 $('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.t=route.steps[+b.dataset.i].t0;st.snap=true;st.awaiting=false;setPlay();});
 $('#scrub').addEventListener('input',e=>{st.t=route.T*e.target.value/1000;st.snap=true;st.awaiting=false;setPlay();});
-function toggleSheet(){const s=$('#sheet');const c=s.classList.toggle('collapsed');$('#toggle').setAttribute('aria-expanded',!c);$('#toggle').textContent=c?'설정·단계 보기 ▲':'접기 ▼';$('#handle').setAttribute('aria-label',c?'설정·단계 펼치기':'설정·단계 접기');if(!c)$('.sheet-body').scrollTop=0;requestAnimationFrame(resize);}
-$('#toggle').addEventListener('click',toggleSheet);$('#handle').addEventListener('click',toggleSheet);
+/* 아래 시트 3단계: min(재생 줄만) · mid(요청창·경로) · open(설정 전체). 아래로 더 밀면 화면 넓게 보기 */
+let sheetState='min';
+function setSheet(v){const s=$('#sheet');sheetState=v;s.classList.toggle('collapsed',v!=='open');s.classList.toggle('min',v==='min');
+  $('#toggle').setAttribute('aria-expanded',v==='open');$('#toggle').textContent=v==='open'?'접기 ▼':'설정·단계 보기 ▲';
+  $('#handle').setAttribute('aria-label',v==='min'?'안내 펼치기':'아래로 내리기');if(v==='open')$('.sheet-body').scrollTop=0;requestAnimationFrame(resize);}
+function toggleSheet(){setSheet(sheetState==='open'?'mid':'open');}
+$('#toggle').addEventListener('click',toggleSheet);
+$('#handle').addEventListener('click',()=>{if(sheetIgnoreClick){sheetIgnoreClick=false;return;}setSheet(sheetState==='min'?'mid':'min');});
+$('#moreBtn').addEventListener('click',()=>setSheet('mid'));
+let sheetY=null,sheetIgnoreClick=false;
+$('#sheet').addEventListener('pointerdown',e=>{if(innerWidth>=900)return;if(sheetState==='open'&&e.target.closest('.sheet-body'))return;sheetY={y:e.clientY,x:e.clientX};});
+addEventListener('pointerup',e=>{if(!sheetY)return;const dy=e.clientY-sheetY.y,dx=e.clientX-sheetY.x;sheetY=null;if(Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx)*1.4)return;
+  sheetIgnoreClick=true;setTimeout(()=>{sheetIgnoreClick=false;},350);
+  if(dy<0)setSheet(sheetState==='min'?'mid':'open');
+  else{if(sheetState==='open')setSheet('mid');else if(sheetState==='mid')setSheet('min');else{setImm(true);}}});
+$('#sheet').addEventListener('pointercancel',()=>{sheetY=null;});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){e.preventDefault();$('#play').click();}});
 const cv=$('#view');let lx=0,ly=0;
 cv.addEventListener('pointerdown',e=>{st.drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
