@@ -270,6 +270,11 @@ body.imm .banner .dist{font-size:1.05rem}
 .in-chips b{font-size:.9rem}.in-chips small{font-size:.72rem;color:#b9ccd8}
 .in-chips button[aria-pressed="true"],.in-flag[aria-pressed="true"]{background:#1366d3;border-color:#a5ceff}
 .in-chips button[aria-pressed="true"] small{color:#e3eeff}
+.in-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
+.in-how button{border:1px solid #ffffff45;background:#0f2230e6;color:#fff;border-radius:12px;padding:9px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit}
+.in-how b{font-size:.86rem}.in-how small{font-size:.72rem;color:#b9ccd8;font-family:var(--f-num)}
+.in-how button[aria-pressed="true"]{background:#1f8a5b;border-color:#9fe3c0}
+.in-how button[aria-pressed="true"] small{color:#e2f7ec}
 .in-flag{font-weight:700;font-size:.86rem;align-self:flex-start}
 .in-learn{margin:0;font-size:.82rem;color:#e6f0f6;background:#ffffff14;border-radius:10px;padding:8px 10px;line-height:1.5}
 .in-go{display:flex;gap:8px;flex-wrap:wrap}
@@ -309,12 +314,17 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       <h1 id="inTitle">어떤 상황이세요?</h1>
       <p class="in-sub">상왕십리 4번 출구 → 왕십리 수인분당선 인천 방면. 상황에 맞는 길로 안내해 드려요.</p>
       <div class="in-chips" id="inSit">
-        <button type="button" data-s="fast" aria-pressed="false"><b>빠른 이동을 선호해요</b><small>갈림길마다 직접 골라요</small></button>
-        <button type="button" data-s="calm" aria-pressed="false"><b>느려도 붐비지 않는 길</b><small>갈림길마다 직접 골라요</small></button>
+        <button type="button" data-s="fast" aria-pressed="false"><b>빠른 이동을 선호해요</b><small>직접 고르기 또는 추천</small></button>
+        <button type="button" data-s="calm" aria-pressed="false"><b>느려도 붐비지 않는 길</b><small>직접 고르기 또는 추천</small></button>
         <button type="button" data-s="leg" aria-pressed="false"><b>다리가 불편해요</b><small>계단 없이 바로 안내</small></button>
         <button type="button" data-s="elder" aria-pressed="false"><b>노약자예요</b><small>계단 없이 바로 안내</small></button>
         <button type="button" data-s="stroller" aria-pressed="false"><b>유모차가 있어요</b><small>엘리베이터로 바로 안내</small></button>
         <button type="button" data-s="wheel" aria-pressed="false"><b>휠체어를 타요</b><small>엘리베이터로 바로 안내</small></button>
+      </div>
+      <div class="in-how" id="inHow" role="group" aria-label="길 고르는 방법" hidden>
+        <button type="button" data-h="choose" aria-pressed="false"><b>갈림길마다 직접 고를래요</b><small>3곳에서 멈춰서 선택</small></button>
+        <button type="button" data-h="auto" aria-pressed="false"><b>추천 경로로 바로 갈래요</b><small id="inAutoCode">멈춤 없이 안내</small></button>
+        <button type="button" data-h="learned" aria-pressed="false" hidden><b>지난번 고른 길로</b><small id="inLearnCode"></small></button>
       </div>
       <button type="button" class="in-flag" id="inForeign" aria-pressed="false">외국인이에요 · English guide</button>
       <p class="in-learn" id="inLearn">상황을 하나 골라 주세요.</p>
@@ -1324,32 +1334,44 @@ function learnedCh(key){const L=learn[key];if(!L)return null;const ch={};for(con
 function renderLearnRow(){const key=st.sit,ch=key&&learnedCh(key),box=$('#saved');const old=box.querySelector('.learnrow');if(old)old.remove();
   if(!ch)return;const d=document.createElement('div');d.className='srow learnrow';d.innerHTML=`<span class="rk">↺</span><span class="sc"><b>${routeCode(ch)}</b><span>학습한 길 · ${SIT[key].n} 상황에서 고른 길</span></span><span class="sb"><button data-a="forget" type="button">초기화</button></span>`;
   d.querySelector('button').addEventListener('click',()=>{delete learn[key];saveLearn();renderLearnRow();setLearnChip(null);showReply(`${SIT[key].n} 상황의 학습 기록을 지웠어요. 다음엔 갈림길마다 다시 물어볼게요.`);});box.prepend(d);}
-function setLearnChip(ch){const c=$('#learnChip');if(ch){c.textContent=Lg(`지난번에 고른 길 ${routeCode(ch)}로 안내 중 · 다시 고르기`,`Following your usual route ${routeCode(ch)} · choose again`);c.hidden=false;}else c.hidden=true;}
+function setLearnChip(ch,kind){const c=$('#learnChip');if(ch){c.textContent=kind==='auto'?Lg(`추천 경로 ${routeCode(ch)}로 안내 중 · 갈림길마다 고르기`,`Following recommended route ${routeCode(ch)} · choose at junctions`):Lg(`지난번에 고른 길 ${routeCode(ch)}로 안내 중 · 다시 고르기`,`Following your usual route ${routeCode(ch)} · choose again`);c.hidden=false;}else c.hidden=true;}
 $('#learnChip').addEventListener('click',()=>{setLearnChip(null);setMode('choose');showReply('이번엔 갈림길마다 다시 골라요. 고른 길은 또 기억해 둘게요.');});
-let pickSit=null,pickForeign=false;
+let pickSit=null,pickForeign=false,pickHow=null;
 function renderIntro(){
   [...$('#inSit').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===pickSit));
   $('#inForeign').setAttribute('aria-pressed',pickForeign);$('#inStart').disabled=!pickSit;
   const t=$('#inLearn');if(!pickSit){t.textContent='상황을 하나 골라 주세요.';return;}
-  const S=SIT[pickSit],pf=PROFILES[S.p],ch=learnedCh(pickSit);
+  const S=SIT[pickSit],pf=PROFILES[S.p],ch=learnedCh(pickSit),how=$('#inHow');
+  how.hidden=!!pf.fixed;
+  if(!pf.fixed){
+    const rec=bestCh(S.p,st.door,S.pref);$('#inAutoCode').textContent=`${routeCode(rec)} · 멈춤 없이`;
+    const lb=how.querySelector('[data-h="learned"]');lb.hidden=!ch;if(ch)$('#inLearnCode').textContent=`${routeCode(ch)} · 멈춤 없이`;
+    if(!pickHow||(pickHow==='learned'&&!ch))pickHow=ch?'learned':'choose';
+    [...how.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===pickHow));
+  }
   if(pf.fixed)t.textContent=`${S.n} 상황은 ${pf.allow.map(x=>CONN[x]).join('·')}만 쓰는 길로 멈춤 없이 바로 안내해요.`;
-  else if(ch)t.textContent=`지난번에 고른 길 ${routeCode(ch)}을 기억하고 있어요. 이번엔 멈추지 않고 그 길로 바로 안내해요.`;
-  else t.textContent='갈림길 3곳마다 멈춰서 계단·에스컬레이터·엘리베이터 중 고르게 해 드려요. 고른 길은 기억해 두고 다음부터 바로 안내해요.';
+  else if(pickHow==='learned')t.textContent=`지난번에 고른 길 ${routeCode(ch)}로 멈추지 않고 바로 안내해요.`;
+  else if(pickHow==='auto')t.textContent=`${S.pref==='calm'?'덜 붐비는':'가장 빠른'} 추천 경로 ${routeCode(bestCh(S.p,st.door,S.pref))}로 멈추지 않고 바로 안내해요. 가는 중에도 위쪽 버튼으로 직접 고르기로 바꿀 수 있어요.`;
+  else t.textContent='갈림길 3곳마다 멈춰서 계단·에스컬레이터·엘리베이터 중 고르게 해 드려요. 카드에 추천(★)도 같이 표시돼요. 고른 길은 기억해 둘게요.';
 }
-$('#inSit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickSit=b.dataset.s;renderIntro();});
+$('#inSit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(pickSit!==b.dataset.s)pickHow=null;pickSit=b.dataset.s;renderIntro();});
+$('#inHow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickHow=b.dataset.h;renderIntro();});
 $('#inForeign').addEventListener('click',()=>{pickForeign=!pickForeign;renderIntro();});
 function closeIntro(){$('#intro').hidden=true;requestAnimationFrame(resize);}
-function openIntro(){st.playing=false;setPlay();pickSit=st.sit;pickForeign=st.lang==='en';renderIntro();$('#intro').hidden=false;}
+function openIntro(){st.playing=false;setPlay();pickSit=st.sit;pickHow=null;pickForeign=st.lang==='en';renderIntro();$('#intro').hidden=false;}
 $('#sitBtn').addEventListener('click',openIntro);
 $('#inSkip').addEventListener('click',()=>{closeIntro();});
 $('#inStart').addEventListener('click',()=>{
   const S=SIT[pickSit];if(!S)return;st.sit=pickSit;st.lang=pickForeign?'en':'ko';st.profile=S.p;st.conn=PROFILES[S.p].conn;st.pref=S.pref;setRun(null);setLearnChip(null);
   const pf=PROFILES[S.p];
   if(pf.fixed){setMode('preview');}
-  else{const ch=learnedCh(pickSit);if(ch){st.ch=ch;setMode('preview');setLearnChip(ch);}else{st.ch=bestCh(S.p,st.door,S.pref);setMode('choose');}}
+  else{const ch=learnedCh(pickSit);
+    if(pickHow==='learned'&&ch){st.ch=ch;setMode('preview');setLearnChip(ch);}
+    else if(pickHow==='auto'){st.ch=bestCh(S.p,st.door,S.pref);setMode('preview');setLearnChip(st.ch,'auto');}
+    else{st.ch=bestCh(S.p,st.door,S.pref);setMode('choose');}}
   $('#sitBtn').textContent=`상황 · ${S.n}${st.lang==='en'?' · EN':''}`;
   renderProfiles();rebuild(false);renderLearnRow();closeIntro();st.playing=true;setPlay();
-  showReply(pf.fixed?`${S.n} 상황이라 ${routeCode(st.ch)} 경로로 멈춤 없이 바로 안내해요.`:learnedCh(pickSit)?`지난번에 고른 ${routeCode(st.ch)} 길로 바로 안내해요.`:'갈림길에 도착하면 멈출게요. 원하는 길을 골라 주세요.');
+  showReply(pf.fixed?`${S.n} 상황이라 ${routeCode(st.ch)} 경로로 멈춤 없이 바로 안내해요.`:pickHow==='learned'?`지난번에 고른 ${routeCode(st.ch)} 길로 바로 안내해요.`:pickHow==='auto'?`추천 경로 ${routeCode(st.ch)}로 멈춤 없이 안내해요.`:'갈림길에 도착하면 멈출게요. 원하는 길을 골라 주세요.');
 });
 renderIntro();
 rebuild(false);setPlay();resize();requestAnimationFrame(frame);
