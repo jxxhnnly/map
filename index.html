@@ -279,6 +279,8 @@ body.imm .banner .dist{font-size:1.05rem}
 .in-nl input{width:20px;height:20px;margin:1px 0 0;accent-color:#8f74ff;flex:none;cursor:pointer}
 .in-nl span{display:flex;flex-direction:column;gap:2px}.in-nl b{font-size:.9rem}.in-nl small{font-size:.74rem;color:#c3d3dd;line-height:1.4}
 .in-nl:has(input:checked){background:#3a2a7ae6;border-color:#cbbcff}.in-nl:has(input:checked) small{color:#ece6ff;font-weight:700}
+.in-lang-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.in-lang-hint{font-size:.72rem;color:#b9ccd8}
 .in-langs{display:flex;flex-wrap:wrap;gap:6px}
 .in-langs button{border:1px solid #ffffff45;background:#0f2230e6;color:#fff;border-radius:999px;padding:7px 13px;font:600 .84rem var(--f-body);cursor:pointer}
 .in-langs button[aria-pressed="true"]{background:#1366d3;border-color:#a5ceff}
@@ -331,6 +333,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <div class="in-panel">
       <label class="in-nl" for="inNoLearn"><input type="checkbox" id="inNoLearn"><span><b>이번 이동은 AI가 기억하지 않게 하기</b><small id="inNlNote">체크하면 이번에 고른 상황·언어·갈림길이 선호에 반영되지 않습니다.</small></span></label>
       <div class="in-brand"><b>이음</b><span>시연용 이미지 · 실제 역과 다를 수 있어요</span></div>
+      <div class="in-lang-wrap"><button type="button" class="in-flag" id="inForeign" aria-pressed="false">외국인이에요 · Foreign visitor</button><span class="in-lang-hint" lang="mul">Language · 言語 · 语言 · Langue · Idioma · Ngôn ngữ</span></div>
+      <div class="in-langs" id="inLangs" role="group" aria-label="안내 언어" hidden></div>
       <h1 id="inTitle">어떤 상황이세요?</h1>
       <p class="in-sub">상왕십리 4번 출구 → 왕십리 수인분당선 인천 방면. 상황에 맞는 길로 안내해 드려요.</p>
       <div class="in-chips" id="inSit">
@@ -346,8 +350,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
         <button type="button" data-h="auto" aria-pressed="false"><b>추천 경로로 바로 갈래요</b><small id="inAutoCode">멈춤 없이 안내</small></button>
         <button type="button" data-h="learned" aria-pressed="false" hidden><b>지난번 고른 길로</b><small id="inLearnCode"></small></button>
       </div>
-      <button type="button" class="in-flag" id="inForeign" aria-pressed="false">외국인이에요 · Foreign visitor</button>
-      <div class="in-langs" id="inLangs" role="group" aria-label="안내 언어" hidden></div>
       <p class="in-learn" id="inLearn">상황을 하나 골라 주세요.</p>
       <div class="in-go"><button type="button" class="primary" id="inStart" disabled>이 상황으로 출발</button><button type="button" id="inSkip">3D 단면만 보기</button></div>
     </div>
@@ -924,8 +926,8 @@ const I18N={
  stop1:{en:'1 stop',ja:'1駅',zh:'1站',fr:'1 arrêt',es:'1 parada',vi:'1 ga'}
 };
 /* 한국어면 ko를, 아니면 선택한 언어(없으면 영어)를 돌려준다 */
-function Lg(ko,key,...a){if(st.lang==='ko'||!st.lang)return ko;const e=(I18N[key]||{})[st.lang]??(I18N[key]||{}).en;return typeof e==='function'?e(...a):e;}
-const ttsOpt=()=>st.lang&&st.lang!=='ko'?{language:st.lang}:undefined;
+function Lg(ko,key,...a){const L=(typeof uiLang!=='undefined'&&uiLang!=='ko')?uiLang:st.lang;if(L==='ko'||!L)return ko;const e=(I18N[key]||{})[L]??(I18N[key]||{}).en;return typeof e==='function'?e(...a):e;}
+const ttsOpt=()=>{const L=(typeof uiLang!=='undefined'&&uiLang!=='ko')?uiLang:st.lang;return L&&L!=='ko'?{language:L}:undefined;};
 function fmtL(s){if(!st.lang||st.lang==='ko')return fmt(s);s=Math.round(s);const m=Math.floor(s/60),x=s%60;if(st.lang==='ja'||st.lang==='zh')return m?`${m}分${x}秒`:`${x}秒`;return m?`${m}m ${x}s`:`${x}s`;}
 const sgnL=x=>{x=Math.round(x);return x===0?'±0':(x>0?'+':'−')+fmtL(Math.abs(x));};
 /* 세트별 혼잡도 (예시 데이터): 빠른 환승 쪽(N)이 붐빈다고 가정 */
@@ -1129,7 +1131,7 @@ $('#chB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 function renderSteps(){
   $('#steps').innerHTML=route.steps.map((s,i)=>`<li data-i="${i}"><button data-i="${i}"><span class="si">${svg(s.ic)}</span><span class="st"><b>${s.t}</b><span>${s.d}</span></span><span class="tm">${s.dist>0.5?Math.round(s.dist)+'m':''}</span></button></li>`).join('');
 }
-function updateMeta(){$('#meta').innerHTML=`환승 이동 <b>${fmt(route.transferTime)}</b> · <b>${Math.round(route.transferDist)}m</b> · ${PROFILES[st.profile].name} 기준 · 엘리베이터 대기 포함, 열차 대기 제외`;}
+function updateMeta(){$('#meta').textContent=`환승 이동 ${fmt(route.transferTime)} · ${Math.round(route.transferDist)}m · ${PROFILES[st.profile].name} 기준 · 엘리베이터 대기 포함, 열차 대기 제외`;}
 function setPlay(){
   const ended=st.t>=route.T-1e-3;
   $('#playTx').textContent=st.playing?'일시정지':ended?'다시 보기':st.t>0?'계속 보기':'미리보기 시작';
@@ -1187,7 +1189,7 @@ function renderDoors(){
   for(const dc of decals){dc.p.material.map=decalTex(dc.lab,dc.tgt,CANDS.includes(dc.lab)?crowdLv(dc.lab):0);dc.p.material.needsUpdate=true;}
   $('#routeDoor').textContent=st.door;$('#rideDoor').textContent=st.door;
   const cur=crowdLv(st.door),c=$('#crowd');
-  if(cur>=3&&rec!==st.door){const o=opts.find(x=>x.d===rec);c.innerHTML=`<b>${st.door}</b> 칸이 ${LEVEL[cur].n}이에요. <b>${rec}</b> 칸은 ${LEVEL[o.lv].n} · 환승 걷기 ${sgn(o.extra-(opts.find(x=>x.d===st.door).extra))} → 눌러서 바꾸기`;c.hidden=false;}else c.hidden=true;
+  if(cur>=3&&rec!==st.door){const o=opts.find(x=>x.d===rec);c.textContent=`${st.door} 칸이 ${LEVEL[cur].n}이에요. ${rec} 칸은 ${LEVEL[o.lv].n} · 환승 걷기 ${sgn(o.extra-(opts.find(x=>x.d===st.door).extra))} → 눌러서 바꾸기`;c.hidden=false;}else c.hidden=true;
 }
 function setDoor(d,play){st.door=d;setRun(null);rebuild(false);if(play){st.playing=true;}setPlay();}
 $('#doors').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDoor(b.dataset.d,false);});
@@ -1245,7 +1247,7 @@ function applyChoice(p,c,d){
   renderProfiles();rebuild(false);st.playing=true;setPlay();
   return{pk,ck};
 }
-function showReply(t){$('#replyTx').textContent=t;$('#reply').hidden=!t;if(voiceOn&&tts)tts.speak(t).catch(()=>{});}
+function showReply(t){$('#replyTx').textContent=t;$('#reply').hidden=!t;if(voiceOn&&tts)tts.speak(typeof trStr==='function'?trStr(t):t,typeof ttsOpt==='function'?ttsOpt():undefined).catch(()=>{});}
 function summary(pk,ck){return`${PROFILES[pk].name} 기준, ${st.door} 칸 · ${routeCode(st.ch)} 경로로 안내할게요. 환승 이동은 약 ${fmt(route.transferTime)} 걸려요.`;}
 let busy=false;
 async function ask(q){
@@ -1260,7 +1262,7 @@ async function ask(q){
 칸 규칙: 붐빈다·사람이 많다·못 탔다는 뜻이면 door를 "crowd"로 답한다(앱이 혼잡도와 걷는 시간을 따져 대체 칸을 고른다). 특정 칸을 직접 말하면 그 칸으로. 언급 없으면 현재 door 유지.
 현재 유형 기준 환승 소요(대기 제외): ${times}
 경로는 상왕십리 → 왕십리(2호선 2-4 하차) → 수인분당선 인천 방면으로 고정이다. 다른 역이나 목적지, 화장실 경유 등 지원하지 않는 요청이면 unsupported에 한 문장으로 적고 가능한 설정만 바꾼다.
-JSON 하나만 답한다: {"profile":"general|senior|stroller|wheel","conn":"stairs|escalator|elevator","door":"crowd 또는 칸 번호","reply":"사용자에게 보여줄 존댓말 1~2문장. 무엇으로 바꿨고 왜인지","unsupported":""}
+JSON 하나만 답한다: {"profile":"general|senior|stroller|wheel","conn":"stairs|escalator|elevator","door":"crowd 또는 칸 번호","reply":"사용자에게 보여줄 존댓말 1~2문장. 무엇으로 바꿨고 왜인지","unsupported":""}${st.lang&&st.lang!=='ko'?`\nreply와 unsupported는 반드시 ${(LANGS.find(l=>l[0]===st.lang)||LANGS[0])[1]} 언어로 쓴다.`:''}
 사용자 요청: """${q.slice(0,400)}"""`;
   let used='rule';
   try{
@@ -1408,6 +1410,197 @@ function frame(now){
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
+/* ---------- 화면 전체 번역 (예시 번역 · 3D 안의 역 표지판은 실제처럼 한국어 유지) ---------- */
+var uiLang='ko';
+const LIX={en:0,ja:1,zh:2,fr:3,es:4,vi:5};
+const EX={
+'칸':['car','号車','车厢','voiture','vagón','toa'],'하차':['get off','下車','下车','descendre','bajar','xuống'],
+'2-4가 너무 붐벼요':['2-4 is too crowded','2-4がとても混んでいます','2-4太拥挤了','2-4 est trop bondé','2-4 está muy lleno','2-4 quá đông'],
+'3D 단면만 보기':['Just view the 3D model','3Dモデルだけ見る','只看3D模型','Voir seulement la 3D','Ver solo el modelo 3D','Chỉ xem mô hình 3D'],
+'3곳에서 멈춰서 선택':['Stop at 3 junctions to choose','3か所で止まって選択','在3处停下选择','Arrêt aux 3 embranchements','Parar en los 3 cruces','Dừng ở 3 ngã rẽ để chọn'],
+'★ 추천 · 고르면 바로 이어서 출발해요':['★ recommended · pick one and we continue','★おすすめ · 選ぶとそのまま出発します','★推荐 · 选择后继续出发','★ recommandé · choisissez pour continuer','★ recomendado · elige y seguimos','★ đề xuất · chọn để tiếp tục'],
+'갈림길마다 고르기 · 일반만':['Choose at each junction · general only','分岐点ごとに選ぶ · 一般のみ','每个岔路选择 · 仅普通用户','Choisir à chaque embranchement · standard','Elegir en cada cruce · solo general','Chọn ở mỗi ngã rẽ · người thường'],
+'갈림길마다 직접 고를래요':["I'll choose at each junction",'分岐点ごとに自分で選ぶ','我要在每个岔路自己选','Je choisis à chaque embranchement','Elegiré en cada cruce','Tôi tự chọn ở mỗi ngã rẽ'],
+'개찰구로 가세요':['Go to the ticket gates','改札へ向かってください','请前往检票口','Allez aux portiques','Ve a los torniquetes','Đi đến cửa soát vé'],
+'걸으며 보기 · 지점마다 멈춤':['Walk mode · stop at each point','歩きながら · 地点ごとに停止','边走边看 · 每处暂停','Mode marche · arrêt à chaque étape','Modo a pie · parar en cada punto','Vừa đi vừa xem · dừng mỗi điểm'],
+'경로 · 갈림길 3곳':['Route · 3 junctions','ルート · 分岐点3か所','路线 · 3个岔路','Itinéraire · 3 embranchements','Ruta · 3 cruces','Lộ trình · 3 ngã rẽ'],
+'경로 진행 위치':['Route progress','ルートの進行位置','路线进度','Progression','Progreso de la ruta','Tiến độ lộ trình'],
+'계단 없이 바로 안내':['Straight there, no stairs','階段なしですぐ案内','无楼梯直接导航','Sans escaliers, sans arrêt','Sin escaleras, directo','Không cầu thang, đi thẳng'],
+'계단 적게':['Fewer stairs','階段少なめ','少走楼梯',"Moins d'escaliers",'Menos escaleras','Ít cầu thang'],
+'계단 적은 길':['fewest stairs','階段の少ない道','楼梯最少',"moins d'escaliers",'menos escaleras','ít cầu thang nhất'],
+'길 고르는 방법':['How to choose the route','ルートの選び方','选择路线的方式','Mode de choix','Cómo elegir la ruta','Cách chọn đường'],
+'길잡이 캐릭터':['Guide character','ガイドキャラクター','向导角色','Personnage guide','Personaje guía','Nhân vật dẫn đường'],
+'길잡이 캐릭터 · 누르면 지금 할 일을 알려줘요':['Guide character · tap to hear what to do now','ガイドキャラ · タップで今やることを案内','向导角色 · 点击告诉你现在该做什么','Personnage guide · touchez pour savoir quoi faire','Personaje guía · toca para saber qué hacer','Nhân vật dẫn đường · chạm để biết việc cần làm'],
+'길잡이 캐릭터 보이기':['Show guide character','ガイドキャラを表示','显示向导角色','Afficher le guide','Mostrar personaje guía','Hiện nhân vật dẫn đường'],
+'끊기지 않는 환승 길안내':['Seamless transfer guide','途切れない乗り換え案内','不间断的换乘导航','Guide de correspondance continu','Guía de transbordo sin cortes','Chỉ đường chuyển tuyến liền mạch'],
+'내 제보':['My reports','私の報告','我的反馈','Mes signalements','Mis reportes','Báo cáo của tôi'],
+'노약자예요':["I'm elderly or frail",'高齢・体が弱いです','我是老弱者','Personne âgée ou fragile','Soy mayor o frágil','Tôi là người già yếu'],
+'누구의 길인가요':['Who is traveling?','誰のルートですか','谁的路线','Qui voyage ?','¿Quién viaja?','Ai đang đi?'],
+'느려도 붐비지 않는 길':['Slower but less crowded','遅くても空いている道','慢一点但不拥挤','Plus lent mais moins bondé','Más lento pero menos lleno','Chậm hơn nhưng vắng hơn'],
+'다리가 불편해요':['I have trouble walking','足が不自由です','我腿脚不便',"J'ai du mal à marcher",'Tengo dificultad para caminar','Tôi đi lại khó khăn'],
+'단계별 안내':['Step by step','ステップ案内','分步导航','Étapes','Paso a paso','Từng bước'],
+'덜 붐비는 길':['Less crowded','空いている道','人少的路','Moins bondé','Menos lleno','Đường vắng hơn'],
+'덜 붐비는':['less crowded','空いている','人少的','moins bondé','menos lleno','vắng hơn'],'가장 빠른':['fastest','最速の','最快的','le plus rapide','más rápida','nhanh nhất'],
+'도착했어요 · 다음 안내':["I'm here · next step",'着きました · 次の案内','到了 · 下一步',"J'y suis · étape suivante",'Llegué · siguiente paso','Đã đến · bước tiếp'],
+'말로 요청하기':['Ask by voice','声でリクエスト','语音请求','Demander à voix haute','Pedir por voz','Yêu cầu bằng giọng nói'],
+'말하기 멈추기':['Stop speaking','話すのをやめる','停止说话',"Arrêter",'Dejar de hablar','Dừng nói'],
+'멈춤 없이 안내':['No stops','止まらずに案内','不停顿导航','Sans arrêt','Sin paradas','Không dừng'],
+'못 탔어요':["Couldn't board",'乗れなかった','没能上车','Pas pu monter','No pude subir','Không lên được'],
+'무릎이 아파서 계단은 힘들어요':['My knees hurt, stairs are hard','膝が痛くて階段がつらい','膝盖疼，走楼梯困难','Mal aux genoux, escaliers difficiles','Me duelen las rodillas, escaleras difíciles','Đau đầu gối, khó đi cầu thang'],
+'미리보기 · 자동':['Preview · auto','プレビュー · 自動','预览 · 自动','Aperçu · auto','Vista previa · auto','Xem trước · tự động'],
+'미리보기 시작':['Start preview','プレビュー開始','开始预览',"Lancer l'aperçu",'Iniciar vista previa','Bắt đầu xem trước'],
+'보기 방식':['View mode','表示モード','查看方式',"Mode d'affichage",'Modo de vista','Chế độ xem'],
+'보통':['Normal','普通','一般','Normal','Normal','Bình thường'],'여유':['Quiet','空いている','人少','Calme','Tranquilo','Vắng'],'혼잡':['Busy','混雑','拥挤','Chargé','Lleno','Đông'],'매우 혼잡':['Very busy','非常に混雑','非常拥挤','Très chargé','Muy lleno','Rất đông'],
+'빠른 길':['Fastest','速い道','最快路线','Plus rapide','Más rápido','Nhanh nhất'],
+'빠른 이동을 선호해요':['I prefer the fastest way','速い移動がいい','我想快速移动','Je préfère le plus rapide','Prefiero lo más rápido','Tôi muốn đi nhanh'],
+'상왕십리':['Sangwangsimni','上往十里','上往十里','Sangwangsimni','Sangwangsimni','Sangwangsimni'],'왕십리':['Wangsimni','往十里','往十里','Wangsimni','Wangsimni','Wangsimni'],
+'상왕십리 4번 출구 → 왕십리 수인분당선 인천 방면. 상황에 맞는 길로 안내해 드려요.':["Sangwangsimni Exit 4 → Wangsimni, Suin-Bundang Line toward Incheon. We'll guide you on the route that fits you.",'上往十里4番出口 → 往十里 水仁・盆唐線 仁川方面。状況に合ったルートをご案内します。','上往十里4号出口 → 往十里 水仁·盆唐线 仁川方向。根据你的情况推荐路线。','Sangwangsimni sortie 4 → Wangsimni, ligne Suin-Bundang direction Incheon. Un itinéraire adapté à votre situation.','Sangwangsimni salida 4 → Wangsimni, línea Suin-Bundang dirección Incheon. Te guiamos por la ruta que mejor te va.','Sangwangsimni lối ra 4 → Wangsimni, tuyến Suin-Bundang hướng Incheon. Chỉ đường phù hợp với bạn.'],
+'상황 선택':['Situation','状況を選ぶ','选择情况','Situation','Situación','Tình huống'],
+'상황을 하나 골라 주세요.':['Please choose your situation.','状況を1つ選んでください。','请选择一种情况。','Choisissez votre situation.','Elige tu situación.','Hãy chọn tình huống của bạn.'],
+'설정':['Settings','設定','设置','Réglages','Ajustes','Cài đặt'],'설정 화면으로 돌아가기':['Back to settings','設定に戻る','返回设置','Retour aux réglages','Volver a ajustes','Quay lại cài đặt'],
+'설정·단계 보기 ▲':['Settings & steps ▲','設定・ステップ ▲','设置·步骤 ▲','Réglages et étapes ▲','Ajustes y pasos ▲','Cài đặt & các bước ▲'],'접기 ▼':['Close ▼','閉じる ▼','收起 ▼','Fermer ▼','Cerrar ▼','Thu gọn ▼'],
+'설정·단계 펼치기':['Open settings & steps','設定・ステップを開く','展开设置·步骤','Ouvrir réglages et étapes','Abrir ajustes y pasos','Mở cài đặt & các bước'],
+'수인분당':['Suin-Bundang','水仁・盆唐','水仁·盆唐','Suin-Bundang','Suin-Bundang','Suin-Bundang'],'숨기기':['Hide','隠す','隐藏','Masquer','Ocultar','Ẩn'],
+'시뮬레이션 비교 · 추천 TOP 3':['Simulation · top 3','シミュレーション比較 · おすすめTOP3','模拟比较 · 推荐前3','Simulation · top 3','Simulación · top 3','Mô phỏng · top 3'],
+'시연용 이미지 · 실제 역과 다를 수 있어요':['Demo image · may differ from the real station','デモ用画像 · 実際の駅と異なる場合があります','演示图片 · 可能与实际车站不同','Image de démo · peut différer de la gare réelle','Imagen de demo · puede diferir de la estación real','Ảnh minh họa · có thể khác ga thật'],
+'안내 언어':['Language','案内言語','导航语言','Langue','Idioma','Ngôn ngữ'],'안내·설정 펼치기':['Open guide & settings','案内・設定を開く','展开导航·设置','Ouvrir guide et réglages','Abrir guía y ajustes','Mở hướng dẫn & cài đặt'],
+'어떤 상황이세요?':["What's your situation?",'どんな状況ですか?','你的情况是?','Quelle est votre situation ?','¿Cuál es tu situación?','Bạn đang ở tình huống nào?'],
+'엘리베이터로 바로 안내':['Straight there by elevator','エレベーターですぐ案内','乘电梯直接导航','En ascenseur, sans arrêt','En ascensor, directo','Đi thẳng bằng thang máy'],
+'예: 휠체어 타고 가요, 계단 없이 안내해 줘':['e.g. I use a wheelchair, no stairs please','例:車いすです、階段なしで案内して','例:我坐轮椅，请避开楼梯','ex. : je suis en fauteuil, sans escaliers','ej.: voy en silla de ruedas, sin escaleras','VD: tôi đi xe lăn, không cầu thang'],
+'예시 데이터 · 실제 역 구조와 달라요':['Sample data · not the exact station layout','サンプルデータ · 実際の駅構造と異なります','示例数据 · 与实际车站结构不同',"Données d'exemple · plan approximatif",'Datos de ejemplo · no es el plano exacto','Dữ liệu mẫu · khác cấu trúc ga thật'],
+'왕십리역 환승 경로 3D 미리보기. 드래그해서 둘러볼 수 있어요.':['3D preview of the Wangsimni transfer. Drag to look around.','往十里駅乗り換えルートの3Dプレビュー。ドラッグで見回せます。','往十里站换乘路线3D预览。拖动可环顾四周。','Aperçu 3D de la correspondance à Wangsimni. Faites glisser pour regarder.','Vista 3D del transbordo en Wangsimni. Arrastra para mirar.','Xem trước 3D lộ trình chuyển tuyến Wangsimni. Kéo để nhìn quanh.'],
+'요청 보내기':['Send','送信','发送','Envoyer','Enviar','Gửi'],'원하는 길을 말이나 글로 요청하기':['Ask for a route by voice or text','声か文字でルートをリクエスト','用语音或文字请求路线','Demander un itinéraire à la voix ou par écrit','Pide una ruta por voz o texto','Yêu cầu lộ trình bằng giọng nói hoặc chữ'],
+'유모차 끌고 가요':['I have a stroller','ベビーカーを押しています','我推着婴儿车',"J'ai une poussette",'Llevo un carrito de bebé','Tôi đẩy xe em bé'],
+'유모차가 있어요':['I have a stroller','ベビーカーがあります','我带着婴儿车',"J'ai une poussette",'Llevo un carrito de bebé','Tôi có xe đẩy em bé'],
+'음성 안내':['Voice guide','音声案内','语音导航','Guidage vocal','Guía por voz','Hướng dẫn giọng nói'],'음성 안내 켜기':['Turn on voice guide','音声案内オン','开启语音导航','Activer le guidage vocal','Activar guía por voz','Bật hướng dẫn giọng nói'],'음성 안내 끄기':['Turn off voice guide','音声案内オフ','关闭语音导航','Désactiver le guidage vocal','Desactivar guía por voz','Tắt hướng dẫn giọng nói'],
+'이 경로 저장':['Save this route','このルートを保存','保存此路线','Enregistrer','Guardar ruta','Lưu lộ trình'],'이 상황으로 출발':['Start','この状況で出発','以此出发','Partir','Empezar','Bắt đầu'],
+'이번 선택 기억하지 않기':["Don't remember this choice",'この選択を記憶しない','不记住这次选择','Ne pas mémoriser ce choix','No recordar esta elección','Không ghi nhớ lựa chọn này'],
+'이번 선택은 선호에 반영되지 않습니다.':['This choice will not be added to your preferences.','この選択は好みに反映されません。','此次选择不会计入你的偏好。','Ce choix ne sera pas ajouté à vos préférences.','Esta elección no se añadirá a tus preferencias.','Lựa chọn này sẽ không được tính vào sở thích của bạn.'],
+'이번 이동은 AI가 기억하지 않게 하기':["Don't let AI remember this trip",'今回の移動をAIに記憶させない','本次出行不让AI记住','Ne pas mémoriser ce trajet','Que la IA no recuerde este viaje','Không để AI ghi nhớ chuyến này'],
+'이번 이동은 기억하지 않아요 · 다시 켜기':['Not learning this trip · turn back on','今回は記憶しません · 元に戻す','本次不记录 · 重新开启','Trajet non mémorisé · réactiver','Este viaje no se recuerda · reactivar','Không ghi nhớ chuyến này · bật lại'],
+'체크하면 이번에 고른 상황·언어·갈림길이 선호에 반영되지 않습니다.':["If checked, this trip's situation, language and route choices won't be added to your preferences.",'チェックすると今回の状況・言語・分岐点の選択は好みに反映されません。','勾选后，本次的情况、语言和岔路选择不会计入偏好。','Si coché, la situation, la langue et les choix de ce trajet ne seront pas mémorisés.','Si lo marcas, la situación, idioma y elecciones de este viaje no se guardarán.','Nếu chọn, tình huống, ngôn ngữ và lựa chọn chuyến này sẽ không được ghi nhớ.'],
+'이음':['Ieum','イウム','Ieum','Ieum','Ieum','Ieum'],'인천 방면':['toward Incheon','仁川方面','仁川方向','direction Incheon','dirección Incheon','hướng Incheon'],
+'재생':['Play','再生','播放','Lecture','Reproducir','Phát'],'재생 속도':['Speed','再生速度','播放速度','Vitesse','Velocidad','Tốc độ'],'처음부터':['Restart','最初から','从头开始','Recommencer','Reiniciar','Bắt đầu lại'],
+'일시정지':['Pause','一時停止','暂停','Pause','Pausa','Tạm dừng'],'다시 보기':['Replay','もう一度','重播','Revoir','Ver de nuevo','Xem lại'],'계속 보기':['Continue','続きを見る','继续','Continuer','Continuar','Tiếp tục'],
+'안내 펼치기':['Open guide','案内を開く','展开导航','Ouvrir le guide','Abrir guía','Mở hướng dẫn'],'아래로 내리기':['Lower','下げる','收起','Abaisser','Bajar','Hạ xuống'],
+'저장한 경로 · 현장에서 실행':['Saved routes · run on site','保存したルート · 現地で実行','已保存路线 · 现场运行','Itinéraires enregistrés · lancer sur place','Rutas guardadas · usar en la estación','Lộ trình đã lưu · chạy tại ga'],
+'제일 빠른 길로':['The fastest way','いちばん速い道で','走最快的路','Le plus rapide','Lo más rápido','Đường nhanh nhất'],
+'지난번 고른 길로':['My route from last time','前回選んだルートで','走上次选的路线','Mon itinéraire habituel','Mi ruta de la última vez','Lộ trình lần trước'],
+'직접 고르기 또는 추천':['Choose yourself or get a suggestion','自分で選ぶ・おすすめ','自己选或推荐','Choisir ou suggestion','Elegir o recomendación','Tự chọn hoặc gợi ý'],
+'추천 경로로 바꾸기':['Use recommended route','おすすめルートにする','改用推荐路线','Itinéraire recommandé','Usar ruta recomendada','Dùng lộ trình đề xuất'],
+'추천 경로로 바로 갈래요':['Go straight on the recommended route','おすすめルートですぐ行く','直接走推荐路线',"Suivre l'itinéraire recommandé",'Ir directo por la ruta recomendada','Đi thẳng theo lộ trình đề xuất'],
+'추천 경로':['recommended route','おすすめルート','推荐路线','itinéraire recommandé','ruta recomendada','lộ trình đề xuất'],
+'추천 기준':['Recommendation','おすすめ基準','推荐标准','Critère','Criterio','Tiêu chí'],'추천':['Best','おすすめ','推荐','Conseillé','Recomendado','Đề xuất'],'빠른 환승':['Fast transfer','快速乗換','快速换乘','Corresp. rapide','Transbordo rápido','Chuyển nhanh'],
+'출근 시간 (예시)':['Rush hour (sample)','通勤時間(例)','高峰时段(示例)','Heure de pointe (exemple)','Hora punta (ejemplo)','Giờ cao điểm (mẫu)'],'평소 (예시)':['Normal hours (sample)','通常時(例)','平时(示例)','Heures creuses (exemple)','Hora normal (ejemplo)','Giờ bình thường (mẫu)'],
+'타는 칸 · 혼잡도':['Boarding door · crowding','乗車位置 · 混雑度','上车位置 · 拥挤度','Porte · affluence','Puerta · ocupación','Cửa lên tàu · độ đông'],
+'한 번 누르면 끝 · 다음 사람의 칸 추천에 쓰여요 · +15P':["One tap · helps the next person's door suggestion · +15P",'ワンタップで完了 · 次の人の乗車位置おすすめに使われます · +15P','点一下即可 · 用于给下一个人推荐车厢 · +15P','Un geste · aide la prochaine personne · +15P','Un toque · ayuda a la siguiente persona · +15P','Một chạm · giúp gợi ý cho người sau · +15P'],
+'화면 넓게 보기':['Full view','全画面で見る','全屏查看','Plein écran','Pantalla completa','Xem toàn màn hình'],
+'휠체어 타고 가요':['I use a wheelchair','車いすで行きます','我坐轮椅','Je suis en fauteuil','Voy en silla de ruedas','Tôi đi xe lăn'],'휠체어를 타요':['I use a wheelchair','車いすを使っています','我坐轮椅','Je suis en fauteuil roulant','Uso silla de ruedas','Tôi dùng xe lăn'],
+'일반':['General','一般','普通','Standard','General','Thông thường'],'고령·다리 불편':['Elderly / trouble walking','高齢・足が不自由','老年·腿脚不便','Âgé / mobilité réduite','Mayor / movilidad reducida','Người già / đi lại khó'],'유모차·캐리어':['Stroller / luggage','ベビーカー・荷物','婴儿车·行李','Poussette / bagages','Carrito / equipaje','Xe đẩy / hành lý'],'휠체어':['Wheelchair','車いす','轮椅','Fauteuil roulant','Silla de ruedas','Xe lăn'],
+'갈림길마다 직접 선택':['Choose at each junction','分岐点ごとに選択','每个岔路自己选','Choix à chaque embranchement','Elegir en cada cruce','Tự chọn mỗi ngã rẽ'],'계단 없는 경로로 고정':['Fixed: no stairs','階段なしルートに固定','固定无楼梯路线','Fixé : sans escaliers','Fijo: sin escaleras','Cố định: không cầu thang'],'엘리베이터 경로로 고정':['Fixed: elevators','エレベータールートに固定','固定电梯路线','Fixé : ascenseurs','Fijo: ascensores','Cố định: thang máy'],
+'빠른 이동':['Fastest','速い移動','快速移动','Rapide','Rápido','Nhanh'],'붐비지 않는 길':['Less crowded','空いている道','不拥挤','Moins bondé','Menos lleno','Đường vắng'],'다리 불편':['Trouble walking','足が不自由','腿脚不便','Mobilité réduite','Movilidad reducida','Đi lại khó'],'노약자':['Elderly','高齢者','老弱者','Personne âgée','Persona mayor','Người già'],'유모차':['Stroller','ベビーカー','婴儿车','Poussette','Carrito','Xe đẩy'],
+'왼쪽':['left','左側','左侧','gauche','izquierda','bên trái'],'오른쪽':['right','右側','右侧','droite','derecha','bên phải'],'내린 문 앞':['at your door','降りたドア前','下车门前','devant votre porte','junto a tu puerta','trước cửa xuống'],'대합실 가운데':['center','コンコース中央','大厅中间','au centre','en el centro','giữa sảnh'],'대합실 앞쪽':['front','コンコース手前','大厅前侧','avant du hall','parte delantera','phía trước sảnh'],'대합실 안쪽':['back','コンコース奥','大厅里侧','fond du hall','parte del fondo','phía trong sảnh'],
+'계단':['stairs','階段','楼梯','escaliers','escaleras','cầu thang'],'에스컬레이터':['escalator','エスカレーター','扶梯','escalator','escalera mecánica','thang cuốn'],'엘리베이터':['elevator','エレベーター','电梯','ascenseur','ascensor','thang máy'],
+'① 상왕십리 · 대합실 → 승강장':['① Sangwangsimni · concourse → platform','① 上往十里 · コンコース → ホーム','① 上往十里 · 大厅 → 站台','① Sangwangsimni · hall → quai','① Sangwangsimni · vestíbulo → andén','① Sangwangsimni · sảnh → sân ga'],
+'상왕십리 · 대합실 → 승강장':['Sangwangsimni · concourse → platform','上往十里 · コンコース → ホーム','上往十里 · 大厅 → 站台','Sangwangsimni · hall → quai','Sangwangsimni · vestíbulo → andén','Sangwangsimni · sảnh → sân ga'],
+'왕십리 · 승강장 → 대합실':['Wangsimni · platform → concourse','往十里 · ホーム → コンコース','往十里 · 站台 → 大厅','Wangsimni · quai → hall','Wangsimni · andén → vestíbulo','Wangsimni · sân ga → sảnh'],
+'왕십리 · 대합실 → 지상 승강장':['Wangsimni · concourse → ground platform','往十里 · コンコース → 地上ホーム','往十里 · 大厅 → 地面站台','Wangsimni · hall → quai en surface','Wangsimni · vestíbulo → andén en superficie','Wangsimni · sảnh → sân ga mặt đất'],
+'실행':['Run','実行','运行','Lancer','Iniciar','Chạy'],'삭제':['Delete','削除','删除','Supprimer','Eliminar','Xóa'],'보기':['View','見る','查看','Voir','Ver','Xem'],'저장':['Save','保存','保存','Enregistrer','Guardar','Lưu'],'초기화':['Reset','リセット','重置','Réinitialiser','Restablecer','Đặt lại'],
+'새싹 길잡이':['Sprout guide','新米ガイド','新手向导','Guide débutant','Guía novato','Hướng dẫn tập sự'],'길잡이':['Guide','ガイド','向导','Guide','Guía','Người dẫn đường'],'이음 지킴이':['Ieum keeper','イウム守り人','Ieum守护者','Gardien Ieum','Guardián Ieum','Người giữ Ieum'],'환승 마스터':['Transfer master','乗り換えマスター','换乘大师','Maître des correspondances','Maestro del transbordo','Bậc thầy chuyển tuyến'],
+'요청을 이해하는 중…':['Understanding your request…','リクエストを理解中…','正在理解你的请求…','Analyse de la demande…','Entendiendo tu petición…','Đang hiểu yêu cầu…'],
+'도착했어요! 수고했어요':['You made it! Well done','到着しました!お疲れさま','到了！辛苦了','Vous y êtes ! Bravo','¡Llegaste! Bien hecho','Đến nơi rồi! Giỏi lắm'],'타신 칸이 어땠는지 알려 주세요':['Tell us how your car was','乗った車両はどうだったか教えてください','告诉我们车厢情况如何','Dites-nous comment était la voiture','Cuéntanos qué tal el vagón','Cho biết toa tàu thế nào'],
+'저장한 경로 실행을 해제했어요.':['Stopped following the saved route.','保存ルートの実行を解除しました。','已取消运行已保存路线。','Itinéraire enregistré désactivé.','Ruta guardada desactivada.','Đã hủy chạy lộ trình đã lưu.'],
+'도착 후 한 번만 눌러 주시면 다음 사람의 칸 추천이 정확해져요.':['One tap after you arrive makes door suggestions better for the next person.','到着後にワンタップするだけで、次の人の乗車位置おすすめが正確になります。','到达后点一下，就能让下一个人的车厢推荐更准确。',"Un geste à l'arrivée améliore les suggestions pour la personne suivante.",'Un toque al llegar mejora la recomendación para la siguiente persona.','Chạm một lần khi đến nơi giúp gợi ý cho người sau chính xác hơn.'],
+'어떤 도움이 필요한지 알려 주세요. 예: "휠체어 타고 가요", "계단 없이 가고 싶어요".':['Tell me what you need. e.g. "I use a wheelchair", "No stairs please".','必要なことを教えてください。例:「車いすです」「階段なしで行きたい」','请告诉我你需要什么帮助。例如：“我坐轮椅”“想避开楼梯”。','Dites-moi ce dont vous avez besoin. Ex. : « je suis en fauteuil », « sans escaliers ».','Dime qué necesitas. Ej.: "voy en silla de ruedas", "sin escaleras".','Hãy cho biết bạn cần gì. VD: "tôi đi xe lăn", "không muốn đi cầu thang".'],
+'이번엔 갈림길마다 다시 골라요. 고른 길은 또 기억해 둘게요.':["This time you'll choose at each junction again. I'll remember your picks.",'今回は分岐点ごとに選び直します。選んだ道はまた記憶します。','这次在每个岔路重新选择。选择的路线会再次记住。','Cette fois, vous choisissez à chaque embranchement. Je retiens vos choix.','Esta vez eliges en cada cruce. Recordaré lo que elijas.','Lần này bạn chọn lại ở mỗi ngã rẽ. Lựa chọn sẽ được ghi nhớ.'],
+'이번 이동에서 고르는 길은 AI가 기억하지 않아요. 이번 선택은 선호에 반영되지 않습니다.':["AI won't remember the routes you pick on this trip. This choice will not be added to your preferences.",'今回選ぶ道はAIが記憶しません。この選択は好みに反映されません。','本次选择的路线AI不会记住。此次选择不会计入你的偏好。',"L'IA ne mémorisera pas ce trajet. Ce choix ne sera pas ajouté à vos préférences.",'La IA no recordará las rutas de este viaje. Esta elección no se añadirá a tus preferencias.','AI sẽ không ghi nhớ đường bạn chọn chuyến này. Lựa chọn này không được tính vào sở thích.'],
+'다시 기억하기로 했어요. 이제부터 고르는 길은 선호에 반영돼요.':['Remembering again. Routes you pick will now count toward your preferences.','また記憶するようにしました。これから選ぶ道は好みに反映されます。','已恢复记忆。之后选择的路线会计入偏好。','Mémorisation réactivée. Vos choix compteront à nouveau.','Volveré a recordar. Tus elecciones contarán como preferencia.','Đã bật lại ghi nhớ. Đường bạn chọn sẽ được tính vào sở thích.'],
+'미리 여러 경로를 시뮬레이션해 보고 마음에 드는 경로를 저장해 두세요. 역에 도착해서 "실행"을 누르면 그 경로만 따라 안내해요.':['Simulate a few routes ahead of time and save the one you like. At the station, tap "Run" to follow only that route.','事前にいくつかのルートを試して、気に入ったものを保存しましょう。駅で「実行」を押すとそのルートだけを案内します。','提前模拟几条路线并保存喜欢的。到站后点击「运行」即可只按该路线导航。','Simulez quelques itinéraires et enregistrez celui qui vous plaît. À la gare, touchez « Lancer » pour le suivre.','Simula algunas rutas y guarda la que te guste. En la estación, toca "Iniciar" para seguirla.','Hãy mô phỏng vài lộ trình và lưu cái bạn thích. Tại ga, chạm "Chạy" để đi theo lộ trình đó.'],
+'갈림길 3곳마다 멈춰서 계단·에스컬레이터·엘리베이터 중 고르게 해 드려요. 카드에 추천(★)도 같이 표시돼요.':['You\'ll stop at 3 junctions to choose stairs, escalator or elevator. Recommendations (★) are shown on each card.','3か所の分岐点で止まり、階段・エスカレーター・エレベーターから選べます。カードにおすすめ(★)も表示されます。','在3个岔路停下，从楼梯、扶梯、电梯中选择。卡片上也会显示推荐(★)。','Arrêt aux 3 embranchements pour choisir escaliers, escalator ou ascenseur. Les recommandations (★) sont indiquées.','Pararás en 3 cruces para elegir escaleras, escalera mecánica o ascensor. Las recomendaciones (★) aparecen en cada tarjeta.','Dừng ở 3 ngã rẽ để chọn cầu thang, thang cuốn hoặc thang máy. Gợi ý (★) hiện trên mỗi thẻ.'],
+'갈림길에 도착하면 멈출게요. 원하는 길을 골라 주세요.':["I'll stop at each junction. Choose the way you want.",'分岐点に着いたら止まります。行きたい道を選んでください。','到达岔路时会暂停，请选择想走的路。','Arrêt à chaque embranchement. Choisissez votre chemin.','Pararé en cada cruce. Elige el camino que quieras.','Sẽ dừng ở mỗi ngã rẽ. Hãy chọn đường bạn muốn.']
+};
+const SUF=[
+[' 고른 길은 기억해 둘게요.',[" I'll remember your picks.",' 選んだ道は記憶します。',' 选择的路线会记住。',' Je retiens vos choix.',' Recordaré lo que elijas.',' Lựa chọn sẽ được ghi nhớ.']],
+[' 이번 이동은 AI가 기억하지 않아요.',[" AI won't remember this trip.",' 今回の移動はAIが記憶しません。',' 本次出行AI不会记住。'," L'IA ne mémorise pas ce trajet.",' La IA no recordará este viaje.',' AI sẽ không ghi nhớ chuyến này.']],
+[' (AI 연결이 안 돼서 기본 해석으로 바꿨어요)',[' (AI unavailable — used basic matching)',' (AIに接続できないため基本解釈で変更しました)',' (AI无法连接，已按基本规则处理)',' (IA indisponible — interprétation simple)',' (IA no disponible — interpretación básica)',' (Không kết nối được AI — dùng cách hiểu cơ bản)']]
+];
+const PRE=[
+[/^자주 고른 '(.+?)' 상황을 미리 골라 뒀어요\. 오늘은 다르면 바꿔 주세요\. /,['We preselected "$1", your usual situation. Change it if today is different. ','よく選ぶ「$1」をあらかじめ選んでおきました。今日違う場合は変更してください。','已预先选好你常选的“$1”。今天不同的话请更改。','Nous avons présélectionné « $1 », votre situation habituelle. Changez-la si besoin. ','Preseleccionamos "$1", tu situación habitual. Cámbiala si hoy es distinto. ','Đã chọn sẵn "$1" bạn hay dùng. Hôm nay khác thì hãy đổi. ']]
+];
+const PAT=[
+[/^외국인이에요 · (.+)$/,['Foreign visitor · $1','外国の方 · $1','外国游客 · $1','Visiteur étranger · $1','Visitante extranjero · $1','Khách nước ngoài · $1']],
+[/^상황 · (.+?)( · [A-Z]{2})?$/,['Situation · $1$2','状況 · $1$2','情况 · $1$2','Situation · $1$2','Situación · $1$2','Tình huống · $1$2']],
+[/^(.+) 경로를 저장했어요\. 역에 도착해서 "실행"을 누르면 이 경로만 따라가요\.$/,['Saved route $1. Tap "Run" at the station to follow only this route.','ルート$1を保存しました。駅で「実行」を押すとこのルートだけを案内します。','已保存路线$1。到站后点击「运行」即可只按此路线导航。','Itinéraire $1 enregistré. Touchez « Lancer » à la gare pour le suivre.','Ruta $1 guardada. Toca "Iniciar" en la estación para seguirla.','Đã lưu lộ trình $1. Tại ga, chạm "Chạy" để đi theo lộ trình này.']],
+[/^저장한 경로 (.+) 따라가는 중 · 해제$/,['Following saved route $1 · stop','保存ルート$1で案内中 · 解除','正在按已保存路线$1导航 · 取消','Itinéraire enregistré $1 · arrêter','Siguiendo ruta guardada $1 · quitar','Đang theo lộ trình đã lưu $1 · hủy']],
+[/^추천 경로 (.+)로 바꿨어요\.$/,['Switched to recommended route $1.','おすすめルート$1に変更しました。','已改为推荐路线$1。','Itinéraire recommandé $1 sélectionné.','Cambiado a la ruta recomendada $1.','Đã chuyển sang lộ trình đề xuất $1.']],
+[/^저장한 경로 (.+)를 실행해요\. 지점마다 멈추니 도착하면 "다음 안내"를 눌러 주세요\.$/,['Running saved route $1. It stops at each point — tap "Next step" when you get there.','保存ルート$1を実行します。地点ごとに止まるので、着いたら「次の案内」を押してください。','正在运行已保存路线$1。每处会暂停，到达后请点击「下一步」。','Itinéraire $1 lancé. Arrêt à chaque étape : touchez « étape suivante » une fois arrivé.','Ruta $1 en marcha. Para en cada punto: toca "siguiente paso" al llegar.','Đang chạy lộ trình $1. Sẽ dừng ở mỗi điểm, đến nơi hãy chạm "bước tiếp".']],
+[/^(\S+) 칸이 (.+)이에요\. (\S+) 칸은 (.+) · 환승 걷기 (.+) → 눌러서 바꾸기$/,['Door $1 is $2. Door $3 is $4 · transfer walk $5 → tap to switch','$1は$2です。$3は$4 · 乗換徒歩 $5 → タップで変更','$1车门$2。$3车门$4 · 换乘步行 $5 → 点击切换','Porte $1 : $2. Porte $3 : $4 · marche $5 → toucher pour changer','Puerta $1: $2. Puerta $3: $4 · caminata $5 → toca para cambiar','Cửa $1: $2. Cửa $3: $4 · đi bộ $5 → chạm để đổi']],
+[/^(\S+) 칸을 혼잡으로 제보했어요 · \+10P\. (\S+) 칸이 더 나아요\.$/,['Reported door $1 as crowded · +10P. Door $2 is better.','$1を混雑と報告しました · +10P。$2の方がおすすめです。','已反馈$1车门拥挤 · +10P。$2车门更好。','Porte $1 signalée bondée · +10P. La porte $2 est mieux.','Puerta $1 reportada llena · +10P. La puerta $2 es mejor.','Đã báo cửa $1 đông · +10P. Cửa $2 tốt hơn.']],
+[/^(\S+) 칸을 혼잡으로 제보했어요 · \+10P\.\s*$/,['Reported door $1 as crowded · +10P.','$1を混雑と報告しました · +10P。','已反馈$1车门拥挤 · +10P。','Porte $1 signalée bondée · +10P.','Puerta $1 reportada llena · +10P.','Đã báo cửa $1 đông · +10P.']],
+[/^(\S+) 대신 (\S+) 칸으로 안내할게요\. 조금 더 걷지만 탈 가능성이 높아요\.$/,["Guiding you to door $2 instead of $1. A bit more walking, but you're more likely to get on.",'$1の代わりに$2へ案内します。少し歩きますが乗れる可能性が高いです。','改为引导到$2车门（代替$1）。多走几步，但更容易上车。','Direction la porte $2 au lieu de $1. Un peu plus de marche, mais plus de chances de monter.','Te llevo a la puerta $2 en vez de $1. Algo más de caminata, pero más fácil subir.','Chuyển sang cửa $2 thay vì $1. Đi bộ hơn một chút nhưng dễ lên tàu hơn.']],
+[/^(.+)까지 (\d+)P · 제보 (\d+)건$/,['$2P to $1 · $3 reports','$1まで$2P · 報告$3件','距$1还差$2P · 反馈$3条','$2P avant $1 · $3 signalements','$2P para $1 · $3 reportes','Còn $2P đến $1 · $3 báo cáo']],
+[/^최고 등급 · 제보 (\d+)건$/,['Top rank · $1 reports','最高ランク · 報告$1件','最高等级 · 反馈$1条','Rang max · $1 signalements','Rango máximo · $1 reportes','Hạng cao nhất · $1 báo cáo']],
+[/^최근: (.+)$/,['Recent: $1','最近: $1','最近: $1','Récents : $1','Recientes: $1','Gần đây: $1']],
+[/^(\S+) 칸을 못 탔다고 기록했어요 · \+15P\. 다음엔 (\S+) 칸을 추천할게요\.$/,["Noted you couldn't board at door $1 · +15P. Next time we'll suggest door $2.",'$1で乗れなかったと記録しました · +15P。次は$2をおすすめします。','已记录在$1车门没能上车 · +15P。下次推荐$2车门。','Noté : pas pu monter porte $1 · +15P. La prochaine fois : porte $2.','Anotado: no pudiste subir en la puerta $1 · +15P. La próxima vez: puerta $2.','Đã ghi nhận không lên được ở cửa $1 · +15P. Lần sau gợi ý cửa $2.']],
+[/^(\S+) 칸 '(.+)'으로 기록했어요 · \+15P\. 고마워요!$/,["Recorded door $1 as '$2' · +15P. Thank you!",'$1を「$2」と記録しました · +15P。ありがとう!','已记录$1车门为「$2」 · +15P。谢谢!','Porte $1 notée « $2 » · +15P. Merci !',"Puerta $1 registrada como '$2' · +15P. ¡Gracias!","Đã ghi cửa $1 là '$2' · +15P. Cảm ơn!"]],
+[/^(.+) 기준, (\S+) 칸 · (.+) 경로로 안내할게요\. 환승 이동은 약 (.+) 걸려요\.$/,['For $1: door $2 · route $3. The transfer takes about $4.','$1向け: $2 · ルート$3で案内します。乗り換えは約$4です。','按$1：$2车门 · 路线$3。换乘约需$4。',"Pour $1 : porte $2 · itinéraire $3. Correspondance d'environ $4.",'Para $1: puerta $2 · ruta $3. El transbordo tarda unos $4.','Cho $1: cửa $2 · lộ trình $3. Chuyển tuyến mất khoảng $4.']],
+[/^음성 안내를 켰어요\. (.*)$/,['Voice guide on. $1','音声案内をオンにしました。$1','已开启语音导航。$1','Guidage vocal activé. $1','Guía por voz activada. $1','Đã bật hướng dẫn giọng nói. $1']],
+[/^(.+) 상황의 학습 기록을 지웠어요\. 다음엔 갈림길마다 다시 물어볼게요\.$/,['Cleared what I learned for "$1". I\'ll ask at each junction again.','「$1」の学習記録を消しました。次は分岐点ごとにまた聞きます。','已清除“$1”的学习记录。下次会在每个岔路重新询问。','Apprentissage effacé pour « $1 ». Je redemanderai à chaque embranchement.','Borrado lo aprendido para "$1". Volveré a preguntar en cada cruce.','Đã xóa dữ liệu học cho "$1". Lần sau sẽ hỏi lại ở mỗi ngã rẽ.']],
+[/^(.+)는 (.+)만 쓰는 경로로 자동 고정돼요\. 갈림길 선택은 일반 사용자만 할 수 있어요\.$/,['For $1, the route is fixed to $2 only. Only general users can choose at junctions.','$1は$2のみのルートに自動で固定されます。分岐点の選択は一般利用者のみ可能です。','$1自动固定为仅用$2的路线。只有普通用户可以选择岔路。',"Pour $1, l'itinéraire n'utilise que : $2. Seul l'usage standard permet de choisir.",'Para $1, la ruta se fija solo con $2. Solo el usuario general puede elegir en los cruces.','Với $1, lộ trình chỉ dùng $2. Chỉ người thường mới chọn được ở ngã rẽ.']],
+[/^(.+) 기준 · 가능한 조합 (\d+)가지를 모두 돌려본 결과 \((.+) 순\)$/,['For $1 · all $2 possible combinations simulated (sorted by $3)','$1基準 · 可能な$2通りをすべて試した結果($3順)','按$1 · 模拟了全部$2种组合（按$3排序）','Pour $1 · $2 combinaisons simulées (tri : $3)','Para $1 · $2 combinaciones simuladas (orden: $3)','Cho $1 · đã mô phỏng $2 tổ hợp (xếp theo $3)']],
+[/^학습한 길 · (.+) 상황에서 고른 길$/,['Learned route · picked in "$1"','学習したルート · 「$1」で選んだ道','已学习路线 · 在“$1”情况下选择','Itinéraire appris · choisi en « $1 »','Ruta aprendida · elegida en "$1"','Lộ trình đã học · chọn khi "$1"']],
+[/^환승 이동 (.+) · (\d+)m · (.+) 기준 · 엘리베이터 대기 포함, 열차 대기 제외$/,['Transfer $1 · $2m · for $3 · incl. elevator waits, excl. train waits','乗換移動 $1 · $2m · $3基準 · エレベーター待ち含む、電車待ち除く','换乘移动 $1 · $2m · 按$3 · 含电梯等候，不含等车','Correspondance $1 · $2 m · pour $3 · attente ascenseur incluse, train exclu','Transbordo $1 · $2 m · para $3 · incluye esperar ascensor, no el tren','Chuyển tuyến $1 · $2m · cho $3 · gồm chờ thang máy, không gồm chờ tàu']],
+[/^지금 (\S+) 칸이 붐벼요$/,['Door $1 is crowded now','今$1が混んでいます','$1车门现在很挤','La porte $1 est bondée','La puerta $1 está llena','Cửa $1 đang đông']],
+[/^타신 (\S+) 칸, 실제로 어땠나요\?$/,['How was door $1, really?','$1の車両、実際はどうでしたか?','你乘坐的$1车厢实际怎么样?','Comment était la porte $1 ?','¿Qué tal la puerta $1?','Cửa $1 thực tế thế nào?']],
+[/^(.+) 상황은 (.+)만 쓰는 길로 멈춤 없이 바로 안내해요\.$/,['For "$1", we guide you straight there using only $2.','「$1」の場合は$2だけを使うルートで止まらずに案内します。','“$1”情况下，只用$2的路线不停顿直接导航。','Pour « $1 », guidage direct uniquement par $2.','Para "$1", te guiamos directo usando solo $2.','Với "$1", chỉ đường thẳng chỉ dùng $2.']],
+[/^지난번에 고른 길 (.+)로 멈추지 않고 바로 안내해요\.$/,["We'll guide you straight along your last route $1.",'前回選んだルート$1で止まらずに案内します。','按上次选择的路线$1不停顿导航。','Guidage direct par votre dernier itinéraire $1.','Te guiamos directo por tu última ruta $1.','Đi thẳng theo lộ trình lần trước $1.']],
+[/^(덜 붐비는|가장 빠른) 추천 경로 (.+)로 멈추지 않고 바로 안내해요\. 가는 중에도 위쪽 버튼으로 직접 고르기로 바꿀 수 있어요\.$/,["We'll guide you straight along the recommended route $2 ($1). You can switch to choosing yourself anytime with the button at the top.",'おすすめルート$2($1)で止まらずに案内します。途中で上のボタンから自分で選ぶに切り替えられます。','按推荐路线$2（$1）不停顿导航。途中可用上方按钮改为自己选择。',"Guidage direct par l'itinéraire recommandé $2 ($1). Passez au choix manuel via le bouton en haut.",'Te guiamos directo por la ruta recomendada $2 ($1). Puedes cambiar a elegir tú con el botón de arriba.','Đi thẳng theo lộ trình đề xuất $2 ($1). Có thể chuyển sang tự chọn bằng nút phía trên.']],
+[/^(.+) · 멈춤 없이$/,['$1 · no stops','$1 · 止まらずに','$1 · 不停顿','$1 · sans arrêt','$1 · sin paradas','$1 · không dừng']],
+[/^(.+) 상황이라 (.+) 경로로 멈춤 없이 바로 안내해요\.$/,['Because of "$1", we\'ll guide you straight along $2.','「$1」なので、ルート$2で止まらずに案内します。','因为是“$1”，按路线$2不停顿导航。','Situation « $1 » : guidage direct par $2.','Por "$1", te guiamos directo por $2.','Vì "$1", sẽ chỉ đường thẳng theo $2.']],
+[/^지난번에 고른 (.+) 길로 바로 안내해요\.$/,['Guiding you straight along $1, your last route.','前回選んだ$1で案内します。','按上次选择的$1导航。','Guidage par $1, votre dernier itinéraire.','Te guiamos por $1, tu última ruta.','Chỉ đường theo $1, lộ trình lần trước.']],
+[/^추천 경로 (.+)로 멈춤 없이 안내해요\.$/,['Guiding you along the recommended route $1 without stops.','おすすめルート$1で止まらずに案内します。','按推荐路线$1不停顿导航。',"Guidage sans arrêt par l'itinéraire recommandé $1.",'Te guiamos sin paradas por la ruta recomendada $1.','Chỉ đường không dừng theo lộ trình đề xuất $1.']],
+[/^(.+) 칸을 혼잡으로 표시했어요\.(.*)$/,['Marked door $1 as crowded.$2','$1を混雑に設定しました。$2','已将$1标记为拥挤。$2','Porte $1 marquée bondée.$2','Puerta $1 marcada como llena.$2','Đã đánh dấu cửa $1 đông.$2']]
+];
+const TOK=[
+[/(\d+)분 (\d+)초/g,['$1m $2s','$1分$2秒','$1分$2秒','$1 min $2 s','$1 min $2 s','$1 phút $2 giây']],
+[/([±+−]?\d+)초/g,['$1s','$1秒','$1秒','$1 s','$1 s','$1 giây']],
+[/계단 (\d+)번/g,['stairs ×$1','階段$1回','楼梯$1次','escaliers ×$1','escaleras ×$1','cầu thang ×$1']],
+[/엘리베이터 (\d+)번/g,['elevator ×$1','エレベーター$1回','电梯$1次','ascenseur ×$1','ascensor ×$1','thang máy ×$1']],
+[/환승 ([±+−])/g,['transfer $1','乗換 $1','换乘 $1','corresp. $1','transbordo $1','chuyển $1']],
+[/휠체어석/g,['wheelchair space','車いすスペース','轮椅空间','espace fauteuil','espacio silla de ruedas','chỗ xe lăn']],
+[/(\d+-\d+) 칸/g,['door $1','$1','$1车门','porte $1','puerta $1','cửa $1']]
+];
+const EXK=Object.keys(EX).filter(k=>k.length>=2).sort((a,b)=>b.length-a.length);
+const HAN=/[가-힣]/;
+function pk(a){return a[LIX[uiLang]]??a[0];}
+function fillT(tpl,g){return tpl.replace(/\$(\d)/g,(_,i)=>g[+i]==null?'':tr(g[+i]));}
+function tr(t){
+  if(!HAN.test(t))return t;
+  if(EX[t])return pk(EX[t]);
+  for(const [suf,a] of SUF)if(t.endsWith(suf)&&t.length>suf.length)return tr(t.slice(0,-suf.length))+pk(a);
+  for(const [re,a] of PRE){const m=t.match(re);if(m)return fillT(pk(a),m)+tr(t.slice(m[0].length));}
+  for(const [re,a] of PAT){const m=t.match(re);if(m)return fillT(pk(a),m);}
+  let o=t;for(const [re,a] of TOK)o=o.replace(re,(...g)=>fillT(pk(a),g));
+  if(HAN.test(o))for(const k of EXK)if(o.includes(k))o=o.split(k).join(pk(EX[k]));
+  return o;
+}
+function trStr(s){if(uiLang==='ko'||!s||!HAN.test(s))return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);return m[1]+tr(m[2])+m[3];}
+const TATTR=['aria-label','placeholder','alt','title'];
+function trText(n){if(n.nodeValue===n.__tr)return;n.__ko=n.nodeValue;const o=trStr(n.__ko);n.__tr=o;if(o!==n.nodeValue)n.nodeValue=o;}
+function trAttr(el,a){const v=el.getAttribute(a);if(v==null)return;el.__ta=el.__ta||{};if(v===el.__ta[a+'_t'])return;el.__ta[a]=v;const o=trStr(v);el.__ta[a+'_t']=o;if(o!==v)el.setAttribute(a,o);}
+function trTree(root){if(root.nodeType===3){trText(root);return;}if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE')return;
+  for(const a of TATTR)if(root.hasAttribute(a))trAttr(root,a);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+  while((n=w.nextNode())){if(n.nodeType===3)trText(n);else{if(n.tagName==='SCRIPT'||n.tagName==='STYLE')continue;for(const a of TATTR)if(n.hasAttribute(a))trAttr(n,a);}}}
+function resetTree(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+  while((n=w.nextNode())){if(n.nodeType===3){if(n.__ko!==undefined&&n.nodeValue===n.__tr){n.nodeValue=n.__ko;}n.__tr=undefined;}
+    else if(n.__ta){for(const a of TATTR){if(n.__ta[a]!==undefined&&n.getAttribute(a)===n.__ta[a+'_t'])n.setAttribute(a,n.__ta[a]);}n.__ta=undefined;}}}
+function setUiLang(l){l=l||'ko';if(l===uiLang)return;const app=$('#app');resetTree(app);uiLang=l;document.documentElement.lang=l;
+  if(typeof route!=='undefined'&&route){const t=st.t,pl=st.playing;st.lang=l;rebuild(true);st.t=t;st.playing=pl;setPlay();if(st.step>=0){const S=route.steps[st.step];if(S){$('#bTitle').textContent=S.t;$('#bDetail').textContent=S.d;}}}
+  trTree(app);}
+new MutationObserver(ms=>{if(uiLang==='ko')return;for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAttr(m.target,m.attributeName);else for(const n of m.addedNodes)trTree(n);}})
+  .observe(document.getElementById('app'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TATTR});
+
 /* ---------- 이번 이동 학습 안 함 ---------- */
 function syncNoLearn(){const on=!!st.noLearn;
   $('#chNoLearn').setAttribute('aria-pressed',on);const n=$('#chNoLearnNote');n.hidden=!on;n.textContent=Lg('이번 선택은 선호에 반영되지 않습니다.','nl_note');
@@ -1432,7 +1625,7 @@ let sitPref={sit:{},lang:{}};try{const v=JSON.parse(localStorage.getItem('ieum-s
 const topOf=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:null;};
 function prefillIntro(){const sp=topOf(sitPref.sit);if(sp&&SIT[sp]){pickSit=sp;prefill=true;}const lg=topOf(sitPref.lang);if(lg){if(lg==='ko')pickForeign=false;else{pickForeign=true;pickLang=lg;}}}
 $('#inLangs').innerHTML=LANGS.map(([c,n])=>`<button type="button" data-l="${c}" lang="${c}" aria-pressed="false">${n}</button>`).join('');
-$('#inLangs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickLang=b.dataset.l;renderIntro();});
+$('#inLangs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickLang=b.dataset.l;setUiLang(pickLang);renderIntro();});
 function renderIntro(){
   [...$('#inSit').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===pickSit));
   $('#inForeign').setAttribute('aria-pressed',pickForeign);$('#inLangs').hidden=!pickForeign;[...$('#inLangs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===pickLang));$('#inForeign').textContent=pickForeign?`외국인이에요 · ${(LANGS.find(l=>l[0]===pickLang)||LANGS[0])[1]}`:'외국인이에요 · Foreign visitor';$('#inStart').disabled=!pickSit;
@@ -1454,14 +1647,14 @@ function renderIntro(){
 }
 $('#inSit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefill=false;if(pickSit!==b.dataset.s)pickHow=null;pickSit=b.dataset.s;renderIntro();});
 $('#inHow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickHow=b.dataset.h;renderIntro();});
-$('#inForeign').addEventListener('click',()=>{pickForeign=!pickForeign;renderIntro();});
+$('#inForeign').addEventListener('click',()=>{pickForeign=!pickForeign;setUiLang(pickForeign?pickLang:'ko');renderIntro();});
 $('#inNoLearn').addEventListener('change',e=>{pickNoLearn=e.target.checked;renderIntro();});
 function closeIntro(){$('#intro').hidden=true;requestAnimationFrame(resize);}
-function openIntro(){st.playing=false;setPlay();pickSit=st.sit;prefill=false;pickHow=null;pickNoLearn=false;pickForeign=!!st.lang&&st.lang!=='ko';if(pickForeign)pickLang=st.lang;renderIntro();$('#intro').hidden=false;}
+function openIntro(){st.playing=false;setPlay();pickSit=st.sit;prefill=false;pickHow=null;pickNoLearn=false;pickForeign=!!st.lang&&st.lang!=='ko';if(pickForeign)pickLang=st.lang;setUiLang(pickForeign?pickLang:'ko');renderIntro();$('#intro').hidden=false;}
 $('#sitBtn').addEventListener('click',openIntro);
-$('#inSkip').addEventListener('click',()=>{closeIntro();});
+$('#inSkip').addEventListener('click',()=>{st.lang=pickForeign?pickLang:'ko';setUiLang(st.lang);rebuild(false);setPlay();closeIntro();});
 $('#inStart').addEventListener('click',()=>{
-  const S=SIT[pickSit];if(!S)return;st.sit=pickSit;st.lang=pickForeign?pickLang:'ko';st.profile=S.p;st.conn=PROFILES[S.p].conn;st.pref=S.pref;setRun(null);setLearnChip(null);
+  const S=SIT[pickSit];if(!S)return;st.sit=pickSit;st.lang=pickForeign?pickLang:'ko';setUiLang(st.lang);st.profile=S.p;st.conn=PROFILES[S.p].conn;st.pref=S.pref;setRun(null);setLearnChip(null);
   const pf=PROFILES[S.p];
   st.noLearn=pickNoLearn;syncNoLearn();
   if(!pickNoLearn){sitPref.sit[pickSit]=(sitPref.sit[pickSit]||0)+1;sitPref.lang[st.lang]=(sitPref.lang[st.lang]||0)+1;try{localStorage.setItem('ieum-sitpref',JSON.stringify(sitPref));}catch(e){}}
@@ -1475,7 +1668,7 @@ $('#inStart').addEventListener('click',()=>{
   showReply(pf.fixed?`${S.n} 상황이라 ${routeCode(st.ch)} 경로로 멈춤 없이 바로 안내해요.`:pickHow==='learned'?`지난번에 고른 ${routeCode(st.ch)} 길로 바로 안내해요.`:pickHow==='auto'?`추천 경로 ${routeCode(st.ch)}로 멈춤 없이 안내해요.`:'갈림길에 도착하면 멈출게요. 원하는 길을 골라 주세요.');
   if(st.noLearn)showReply($('#replyTx').textContent+' 이번 이동은 AI가 기억하지 않아요.');
 });
-prefillIntro();renderIntro();
+prefillIntro();setUiLang(pickForeign?pickLang:'ko');renderIntro();
 rebuild(false);setPlay();resize();requestAnimationFrame(frame);
 }
 })();
