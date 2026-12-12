@@ -427,7 +427,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
         <button type="button" data-s="calm" aria-pressed="false"><b>느려도 붐비지 않는 길</b><small>직접 고르기 또는 추천</small></button>
         <button type="button" data-s="leg" aria-pressed="false"><b>다리가 불편해요</b><small>계단 없이 바로 안내</small></button>
         <button type="button" data-s="elder" aria-pressed="false"><b>노약자예요</b><small>계단 없이 바로 안내</small></button>
-        <button type="button" data-s="stroller" aria-pressed="false"><b>유모차가 있어요</b><small>엘리베이터로 바로 안내</small></button>
+        <button type="button" data-s="stroller" aria-pressed="false"><b>유모차·큰 짐이 있어요</b><small>캐리어도 엘리베이터로 안내</small></button>
         <button type="button" data-s="wheel" aria-pressed="false"><b>휠체어를 타요</b><small>엘리베이터로 바로 안내</small></button>
       </div>
       <button type="button" class="in-back" id="inBack" hidden>← 다른 상황 고르기</button>
@@ -960,7 +960,7 @@ sign(['2','상왕십리 · 시청 방면 (건너편)'],B-20,-2.9,-31.7,0,.45);
 const PROFILES={
   general:{name:'일반',sub:'갈림길마다 직접 선택',conn:'stairs',eye:1.62,walk:1.25,stair:.55,gate:.55,allow:['stairs','escalator','elevator']},
   senior:{name:'고령·다리 불편',sub:'계단 없는 경로로 고정',conn:'escalator',eye:1.55,walk:.85,stair:.35,gate:.55,allow:['escalator','elevator'],fixed:true},
-  stroller:{name:'유모차·캐리어',sub:'엘리베이터 경로로 고정',conn:'elevator',eye:1.6,walk:1.0,stair:.4,gate:4.3,allow:['elevator'],fixed:true},
+  stroller:{name:'유모차·큰 짐',sub:'엘리베이터 경로로 고정',conn:'elevator',eye:1.6,walk:1.0,stair:.4,gate:4.3,allow:['elevator'],fixed:true},
   wheel:{name:'휠체어',sub:'엘리베이터 경로로 고정',conn:'elevator',eye:1.2,walk:1.0,stair:0,gate:4.3,noBob:true,only:['elevator'],allow:['elevator'],fixed:true}
 };
 const CONN={stairs:'계단',escalator:'에스컬레이터',elevator:'엘리베이터'};
@@ -1588,7 +1588,7 @@ const EX={
 '왕십리역 환승 경로 3D 미리보기. 드래그해서 둘러볼 수 있어요.':['3D preview of the Wangsimni transfer. Drag to look around.','往十里駅乗り換えルートの3Dプレビュー。ドラッグで見回せます。','往十里站换乘路线3D预览。拖动可环顾四周。','Aperçu 3D de la correspondance à Wangsimni. Faites glisser pour regarder.','Vista 3D del transbordo en Wangsimni. Arrastra para mirar.','Xem trước 3D lộ trình chuyển tuyến Wangsimni. Kéo để nhìn quanh.'],
 '요청 보내기':['Send','送信','发送','Envoyer','Enviar','Gửi'],'원하는 길을 말이나 글로 요청하기':['Ask for a route by voice or text','声か文字でルートをリクエスト','用语音或文字请求路线','Demander un itinéraire à la voix ou par écrit','Pide una ruta por voz o texto','Yêu cầu lộ trình bằng giọng nói hoặc chữ'],
 '유모차 끌고 가요':['I have a stroller','ベビーカーを押しています','我推着婴儿车',"J'ai une poussette",'Llevo un carrito de bebé','Tôi đẩy xe em bé'],
-'유모차가 있어요':['I have a stroller','ベビーカーがあります','我带着婴儿车',"J'ai une poussette",'Llevo un carrito de bebé','Tôi có xe đẩy em bé'],
+'유모차·큰 짐이 있어요':['Stroller or big luggage','ベビーカー・大きな荷物があります','带着婴儿车或大件行李',"Poussette ou gros bagages",'Carrito o equipaje grande','Có xe đẩy hoặc hành lý lớn'],'캐리어도 엘리베이터로 안내':['Suitcases too · by elevator','スーツケースもエレベーターで案内','行李箱也走电梯','Valises aussi · en ascenseur','Maletas también · en ascensor','Cả vali · đi thang máy'],
 '음성 안내':['Voice guide','音声案内','语音导航','Guidage vocal','Guía por voz','Hướng dẫn giọng nói'],'음성 안내 켜기':['Turn on voice guide','音声案内オン','开启语音导航','Activer le guidage vocal','Activar guía por voz','Bật hướng dẫn giọng nói'],'음성 안내 끄기':['Turn off voice guide','音声案内オフ','关闭语音导航','Désactiver le guidage vocal','Desactivar guía por voz','Tắt hướng dẫn giọng nói'],
 '이 경로 저장':['Save this route','このルートを保存','保存此路线','Enregistrer','Guardar ruta','Lưu lộ trình'],'이 상황으로 출발':['Start','この状況で出発','以此出发','Partir','Empezar','Bắt đầu'],
 '이번 선택 기억하지 않기':["Don't remember this choice",'この選択を記憶しない','不记住这次选择','Ne pas mémoriser ce choix','No recordar esta elección','Không ghi nhớ lựa chọn này'],
@@ -1613,7 +1613,7 @@ const EX={
 '한 번 누르면 끝 · 다음 사람의 칸 추천에 쓰여요 · +15P':["One tap · helps the next person's door suggestion · +15P",'ワンタップで完了 · 次の人の乗車位置おすすめに使われます · +15P','点一下即可 · 用于给下一个人推荐车厢 · +15P','Un geste · aide la prochaine personne · +15P','Un toque · ayuda a la siguiente persona · +15P','Một chạm · giúp gợi ý cho người sau · +15P'],
 '화면 넓게 보기':['Full view','全画面で見る','全屏查看','Plein écran','Pantalla completa','Xem toàn màn hình'],
 '휠체어 타고 가요':['I use a wheelchair','車いすで行きます','我坐轮椅','Je suis en fauteuil','Voy en silla de ruedas','Tôi đi xe lăn'],'휠체어를 타요':['I use a wheelchair','車いすを使っています','我坐轮椅','Je suis en fauteuil roulant','Uso silla de ruedas','Tôi dùng xe lăn'],
-'일반':['General','一般','普通','Standard','General','Thông thường'],'고령·다리 불편':['Elderly / trouble walking','高齢・足が不自由','老年·腿脚不便','Âgé / mobilité réduite','Mayor / movilidad reducida','Người già / đi lại khó'],'유모차·캐리어':['Stroller / luggage','ベビーカー・荷物','婴儿车·行李','Poussette / bagages','Carrito / equipaje','Xe đẩy / hành lý'],'휠체어':['Wheelchair','車いす','轮椅','Fauteuil roulant','Silla de ruedas','Xe lăn'],
+'일반':['General','一般','普通','Standard','General','Thông thường'],'고령·다리 불편':['Elderly / trouble walking','高齢・足が不自由','老年·腿脚不便','Âgé / mobilité réduite','Mayor / movilidad reducida','Người già / đi lại khó'],'유모차·큰 짐':['Stroller / big luggage','ベビーカー・大きな荷物','婴儿车·大件行李','Poussette / gros bagages','Carrito / equipaje grande','Xe đẩy / hành lý lớn'],'휠체어':['Wheelchair','車いす','轮椅','Fauteuil roulant','Silla de ruedas','Xe lăn'],
 '갈림길마다 직접 선택':['Choose at each junction','分岐点ごとに選択','每个岔路自己选','Choix à chaque embranchement','Elegir en cada cruce','Tự chọn mỗi ngã rẽ'],'계단 없는 경로로 고정':['Fixed: no stairs','階段なしルートに固定','固定无楼梯路线','Fixé : sans escaliers','Fijo: sin escaleras','Cố định: không cầu thang'],'엘리베이터 경로로 고정':['Fixed: elevators','エレベータールートに固定','固定电梯路线','Fixé : ascenseurs','Fijo: ascensores','Cố định: thang máy'],
 '빠른 이동':['Fastest','速い移動','快速移动','Rapide','Rápido','Nhanh'],'붐비지 않는 길':['Less crowded','空いている道','不拥挤','Moins bondé','Menos lleno','Đường vắng'],'다리 불편':['Trouble walking','足が不自由','腿脚不便','Mobilité réduite','Movilidad reducida','Đi lại khó'],'노약자':['Elderly','高齢者','老弱者','Personne âgée','Persona mayor','Người già'],'유모차':['Stroller','ベビーカー','婴儿车','Poussette','Carrito','Xe đẩy'],
 '왼쪽':['left','左側','左侧','gauche','izquierda','bên trái'],'오른쪽':['right','右側','右侧','droite','derecha','bên phải'],'내린 문 앞':['at your door','降りたドア前','下车门前','devant votre porte','junto a tu puerta','trước cửa xuống'],'대합실 가운데':['center','コンコース中央','大厅中间','au centre','en el centro','giữa sảnh'],'대합실 앞쪽':['front','コンコース手前','大厅前侧','avant du hall','parte delantera','phía trước sảnh'],'대합실 안쪽':['back','コンコース奥','大厅里侧','fond du hall','parte del fondo','phía trong sảnh'],
@@ -1756,7 +1756,7 @@ $('#chNoLearn').addEventListener('click',()=>setNoLearn(!st.noLearn,true));
 $('#noLearnChip').addEventListener('click',()=>setNoLearn(false,true));
 
 /* ---------- 시작 화면: 상황 선택 ---------- */
-const SIT={fast:{p:'general',pref:'fast',n:'빠른 이동'},calm:{p:'general',pref:'calm',n:'붐비지 않는 길'},leg:{p:'senior',pref:'comfort',n:'다리 불편'},elder:{p:'senior',pref:'comfort',n:'노약자'},stroller:{p:'stroller',pref:'fast',n:'유모차'},wheel:{p:'wheel',pref:'fast',n:'휠체어'}};
+const SIT={fast:{p:'general',pref:'fast',n:'빠른 이동'},calm:{p:'general',pref:'calm',n:'붐비지 않는 길'},leg:{p:'senior',pref:'comfort',n:'다리 불편'},elder:{p:'senior',pref:'comfort',n:'노약자'},stroller:{p:'stroller',pref:'fast',n:'유모차·큰 짐'},wheel:{p:'wheel',pref:'fast',n:'휠체어'}};
 let learn={};try{const v=JSON.parse(localStorage.getItem('ieum-learn')||'{}');if(v&&typeof v==='object')learn=v;}catch(e){}
 function saveLearn(){try{localStorage.setItem('ieum-learn',JSON.stringify(learn));}catch(e){}}
 /* 이번 이동에서 고른 것은 바로 저장하지 않고 모아 두었다가, 도착 후 사용자가 정하면 반영한다 */
