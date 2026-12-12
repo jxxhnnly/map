@@ -414,7 +414,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
         <p class="us-eyebrow" id="usTitle">내 평소 길</p>
         <p class="us-main" id="usMain"></p>
         <p class="us-why" id="usWhy"></p>
-        <p class="us-when" id="usWhen"></p>
+        <p class="us-when" id="usWhen"></p><p class="us-when" id="usLang" hidden><span>안내 언어</span> · <b id="usLangN"></b></p>
         <button type="button" class="us-go" id="usGo"><b>평소처럼 출발</b><small>멈춤 없이 바로 안내</small></button>
         <div class="us-links"><button type="button" id="usOther" aria-expanded="false">상황 고르기 ▾</button><button type="button" id="usManage" aria-expanded="false">기억 관리</button></div>
         <div class="us-mem" id="usMem" hidden></div>
@@ -1516,6 +1516,7 @@ function frame(now){
 var uiLang='ko';
 const LIX={en:0,ja:1,zh:2,fr:3,es:4,vi:5};
 const EX={
+'안내 언어':['Guide language','案内言語','导航语言','Langue du guidage','Idioma de la guía','Ngôn ngữ hướng dẫn'],
 '이음 · 모두의 이동을 잇다':['Ieum · Connecting everyone’s journey','イウム · みんなの移動をつなぐ','Ieum · 连接每个人的出行','Ieum · Relier les trajets de tous','Ieum · Conectando los trayectos de todos','Ieum · Kết nối hành trình của mọi người'],
 '언어 바꾸기':['Change language','言語を変更','更改语言','Changer de langue','Cambiar idioma','Đổi ngôn ngữ'],
 '한국어 같이 보기':['Show Korean too','韓国語も表示','同时显示韩语','Afficher aussi le coréen','Mostrar también coreano','Hiện cả tiếng Hàn'],
@@ -1845,7 +1846,8 @@ function usualInfo(){
   const lc=pf.fixed?null:learnedCh(sit),ch=lc||bestCh(S.p,st.door,S.pref);if(!ch)return null;
   const code=routeCode(ch),r=buildRoute(S.p,ch,st.door);
   const mine=trips.filter(x=>x.sit===sit),recent=mine.slice(-5),k=recent.filter(x=>x.code===code).length,last=mine[mine.length-1];
-  return{sit,S,pf,ch,code,time:r.moveTime,n:recent.length,k,last,learned:!!lc};
+  const lc2={};recent.forEach(x=>{if(x.lang)lc2[x.lang]=(lc2[x.lang]||0)+1;});const lang=topOf(lc2)||'ko';
+  return{sit,S,pf,ch,code,time:r.moveTime,n:recent.length,k,last,learned:!!lc,lang};
 }
 function twoDigit(n){return String(n).padStart(2,'0');}
 function renderUsual(){
@@ -1855,6 +1857,7 @@ function renderUsual(){
   $('#usMain').textContent=`${u.S.n} · ${u.code} · 약 ${fmt(u.time)}`;
   $('#usWhy').textContent=u.n?`최근 ${u.n}번 중 ${u.k}번 이 길로 가셨어요`:(u.pf.fixed||!u.learned?`${u.S.n} 상황에 맞춘 길이에요`:'갈림길에서 고른 기록으로 만든 길이에요');
   if(u.last){const d=new Date(u.last.at);$('#usWhen').textContent=`마지막 이동: ${d.getMonth()+1}월 ${d.getDate()}일 ${twoDigit(d.getHours())}:${twoDigit(d.getMinutes())}`;$('#usWhen').hidden=false;}else $('#usWhen').hidden=true;
+  {const ln=u.lang&&u.lang!=='ko'?LANGS.find(l=>l[0]===u.lang):null;$('#usLang').hidden=!ln;if(ln){$('#usLangN').textContent=ln[1];$('#usLangN').setAttribute('lang',ln[0]);}}
   const open=$('#usOther').getAttribute('aria-expanded')==='true';more.hidden=!open;$('#usOther').textContent=open?'접기 ▴':'상황 고르기 ▾';
   renderMem();
 }
@@ -1873,7 +1876,7 @@ $('#usMem').addEventListener('click',e=>{const b=e.target.closest('[data-forget]
   renderLearnRow();prefill=false;renderUsual();if(!usualInfo()){pickSit=null;renderIntro();}});
 $('#usOther').addEventListener('click',()=>{const o=$('#usOther').getAttribute('aria-expanded')!=='true';$('#usOther').setAttribute('aria-expanded',o);renderUsual();});
 $('#usManage').addEventListener('click',()=>{const m=$('#usMem'),o=m.hidden;m.hidden=!o;$('#usManage').setAttribute('aria-expanded',o);renderMem();});
-$('#usGo').addEventListener('click',()=>{const u=usualInfo();if(!u)return;pickSit=u.sit;pickHow=u.pf.fixed?null:(u.learned?'learned':'auto');startTrip();});
+$('#usGo').addEventListener('click',()=>{const u=usualInfo();if(!u)return;pickSit=u.sit;if(u.lang&&u.lang!=='ko'){pickForeign=true;pickLang=u.lang;}else pickForeign=false;pickHow=u.pf.fixed?null:(u.learned?'learned':'auto');startTrip();});
 $('#lpLangs').innerHTML='<button type="button" data-pl="ko" lang="ko" data-notr>한국어</button>'+LANGS.map(([c,n])=>`<button type="button" data-pl="${c}" lang="${c}">${n}</button>`).join('');
 function applyLang(l){if(l==='ko')pickForeign=false;else{pickForeign=true;pickLang=l;}st.lang=l;if(typeof pending!=='undefined'&&pending)pending.lang=l;setUiLang(l);syncLangUI();}
 $('#lpLangs').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b)applyLang(b.dataset.pl);});
