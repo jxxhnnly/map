@@ -287,6 +287,24 @@ body.imm .banner .dist{font-size:1.05rem}
 .in-nl input{width:20px;height:20px;margin:1px 0 0;accent-color:#8f74ff;flex:none;cursor:pointer}
 .in-nl span{display:flex;flex-direction:column;gap:2px}.in-nl b{font-size:.9rem}.in-nl small{font-size:.74rem;color:#c3d3dd;line-height:1.4}
 .in-nl:has(input:checked){background:#3a2a7ae6;border-color:#cbbcff}.in-nl:has(input:checked) small{color:#ece6ff;font-weight:700}
+.in-more{display:flex;flex-direction:column;gap:10px}
+.usual{background:#0f2433f0;border:1px solid #8fc4ff66;border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.us-eyebrow{margin:0;font-size:.74rem;font-weight:700;letter-spacing:.08em;color:#9ccaff}
+.us-main{margin:0;font:700 1.2rem/1.35 var(--f-body);color:#fff}
+.us-main b{font-family:var(--f-num);letter-spacing:.02em}
+.us-why{margin:0;font-size:.84rem;color:#e3eef5}
+.us-when{margin:0;font-size:.76rem;color:#a9bfcd;font-variant-numeric:tabular-nums}
+.us-go{margin-top:6px;border:0;border-radius:12px;background:#1366d3;color:#fff;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:inherit;box-shadow:inset 0 0 0 1px #a5ceff}
+.us-go b{font-size:1.02rem}.us-go small{font-size:.74rem;color:#dbe9ff}
+.us-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.us-links button{border:0;background:transparent;color:#cfe0ea;font:600 .82rem var(--f-body);padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.us-mem{display:flex;flex-direction:column;gap:6px;border-top:1px solid #ffffff22;padding-top:8px}
+.us-mem .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;color:#e3eef5}
+.us-mem .row span{min-width:0}
+.us-mem .row button,.us-mem .all{border:1px solid #ffffff45;background:#132633;color:#fff;border-radius:8px;padding:5px 9px;font:600 .74rem var(--f-body);cursor:pointer;flex:none}
+.us-mem .all{align-self:flex-start;border-color:#ff9a9a88;color:#ffd0d0}
+.us-mem .empty{font-size:.8rem;color:#a9bfcd}
+.intro.has-usual .in-more[hidden]{display:none!important}
 .in-back{align-self:flex-start;border:0;background:transparent;color:#cfe0ea;font:600 .82rem var(--f-body);padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .in-step{margin:4px 0 0;font-weight:700;font-size:1rem}
 .in-chips.one{grid-template-columns:1fr}
@@ -345,6 +363,16 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       <div class="in-brand"><b>이음</b><span>시연용 이미지 · 실제 역과 다를 수 있어요</span></div>
       <div class="in-lang-wrap"><button type="button" class="in-flag" id="inForeign" aria-pressed="false">외국인이에요 · Foreign visitor</button><span class="in-lang-hint" lang="mul">Language · 言語 · 语言 · Langue · Idioma · Ngôn ngữ</span></div>
       <div class="in-langs" id="inLangs" role="group" aria-label="안내 언어" hidden></div>
+      <section class="usual" id="usual" hidden aria-labelledby="usTitle">
+        <p class="us-eyebrow" id="usTitle">내 평소 길</p>
+        <p class="us-main" id="usMain"></p>
+        <p class="us-why" id="usWhy"></p>
+        <p class="us-when" id="usWhen"></p>
+        <button type="button" class="us-go" id="usGo"><b>평소처럼 출발</b><small>멈춤 없이 바로 안내</small></button>
+        <div class="us-links"><button type="button" id="usOther" aria-expanded="false">상황 고르기 ▾</button><button type="button" id="usManage" aria-expanded="false">기억 관리</button></div>
+        <div class="us-mem" id="usMem" hidden></div>
+      </section>
+      <div class="in-more" id="inMore">
       <h1 id="inTitle">어떤 상황이세요?</h1>
       <p class="in-sub">상왕십리 4번 출구 → 왕십리 수인분당선 인천 방면. 상황에 맞는 길로 안내해 드려요.</p>
       <div class="in-chips" id="inSit">
@@ -364,6 +392,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       </div>
       <p class="in-learn" id="inLearn">상황을 하나 골라 주세요.</p>
       <div class="in-go"><button type="button" class="primary" id="inStart" disabled>이 상황으로 출발</button><button type="button" id="inSkip">3D 단면만 보기</button></div>
+      </div>
     </div>
   </section>
   <div class="mascot" id="mascot" data-state="idle">
@@ -1418,7 +1447,7 @@ function frame(now){
   if(st.awaiting){const nS=route.steps[si+1]||S;}
   if(dist!==lastDist){$('#bDist').textContent=dist;lastDist=dist;}
   $('#bNext').hidden=!st.awaiting;
-  {const end=st.t>=route.T-1e-3;document.body.classList.toggle('arrived',end);if(end&&pending)pending.arrived=true;const m=$('#mem');const showM=end&&!!pending&&!memDone;if(showM&&m.hidden){$('#memWhat').textContent=pendingSummary();}m.hidden=!showM;}
+  {const end=st.t>=route.T-1e-3;document.body.classList.toggle('arrived',end);if(end&&pending&&!pending.arrived){pending.arrived=true;pending.code=routeCode(st.ch);pending.at=Date.now();}const m=$('#mem');const showM=end&&!!pending&&!memDone;if(showM&&m.hidden){$('#memWhat').textContent=pendingSummary();}m.hidden=!showM;}
   {const arrived=st.t>=route.T-1e-3&&!fbDone;const fb=$('#fb');if(arrived&&fb.hidden){$('#fbQ').textContent=`타신 ${st.door} 칸, 실제로 어땠나요?`;}fb.hidden=!arrived;if(st.t<route.T-1)fbDone=false;}
   if(document.activeElement!==$('#scrub'))$('#scrub').value=Math.round(st.t/route.T*1000);
   // markers
@@ -1536,6 +1565,16 @@ const EX={
 '다시 기억하기로 했어요. 이제부터 고르는 길은 선호에 반영돼요.':['Remembering again. Routes you pick will now count toward your preferences.','また記憶するようにしました。これから選ぶ道は好みに反映されます。','已恢复记忆。之后选择的路线会计入偏好。','Mémorisation réactivée. Vos choix compteront à nouveau.','Volveré a recordar. Tus elecciones contarán como preferencia.','Đã bật lại ghi nhớ. Đường bạn chọn sẽ được tính vào sở thích.'],
 '미리 여러 경로를 시뮬레이션해 보고 마음에 드는 경로를 저장해 두세요. 역에 도착해서 "실행"을 누르면 그 경로만 따라 안내해요.':['Simulate a few routes ahead of time and save the one you like. At the station, tap "Run" to follow only that route.','事前にいくつかのルートを試して、気に入ったものを保存しましょう。駅で「実行」を押すとそのルートだけを案内します。','提前模拟几条路线并保存喜欢的。到站后点击「运行」即可只按该路线导航。','Simulez quelques itinéraires et enregistrez celui qui vous plaît. À la gare, touchez « Lancer » pour le suivre.','Simula algunas rutas y guarda la que te guste. En la estación, toca "Iniciar" para seguirla.','Hãy mô phỏng vài lộ trình và lưu cái bạn thích. Tại ga, chạm "Chạy" để đi theo lộ trình đó.'],
 '갈림길 3곳마다 멈춰서 계단·에스컬레이터·엘리베이터 중 고르게 해 드려요. 카드에 추천(★)도 같이 표시돼요.':['You\'ll stop at 3 junctions to choose stairs, escalator or elevator. Recommendations (★) are shown on each card.','3か所の分岐点で止まり、階段・エスカレーター・エレベーターから選べます。カードにおすすめ(★)も表示されます。','在3个岔路停下，从楼梯、扶梯、电梯中选择。卡片上也会显示推荐(★)。','Arrêt aux 3 embranchements pour choisir escaliers, escalator ou ascenseur. Les recommandations (★) sont indiquées.','Pararás en 3 cruces para elegir escaleras, escalera mecánica o ascensor. Las recomendaciones (★) aparecen en cada tarjeta.','Dừng ở 3 ngã rẽ để chọn cầu thang, thang cuốn hoặc thang máy. Gợi ý (★) hiện trên mỗi thẻ.'],
+'내 평소 길':['MY USUAL ROUTE','いつものルート','我的常用路线','MON ITINÉRAIRE HABITUEL','MI RUTA HABITUAL','LỘ TRÌNH QUEN CỦA TÔI'],
+'평소처럼 출발':['Go as usual','いつも通り出発','照常出发','Partir comme d’habitude','Salir como siempre','Đi như mọi khi'],
+'멈춤 없이 바로 안내':['Straight there, no stops','止まらずにすぐ案内','不停顿直接导航','Direct, sans arrêt','Directo, sin paradas','Đi thẳng, không dừng'],
+'상황 고르기 ▾':['Choose situation ▾','状況を選ぶ ▾','选择情况 ▾','Choisir la situation ▾','Elegir situación ▾','Chọn tình huống ▾'],
+'접기 ▴':['Close ▴','閉じる ▴','收起 ▴','Fermer ▴','Cerrar ▴','Thu gọn ▴'],
+'기억 관리':['Manage memory','記憶の管理','管理记忆','Gérer la mémoire','Gestionar memoria','Quản lý ghi nhớ'],
+'갈림길에서 고른 기록으로 만든 길이에요':['Built from the routes you picked at junctions','分岐点で選んだ記録から作ったルートです','根据你在岔路的选择生成的路线','Construit à partir de vos choix aux embranchements','Creada a partir de lo que elegiste en los cruces','Tạo từ các lựa chọn của bạn ở ngã rẽ'],
+'기억한 내용이 없어요.':['Nothing remembered yet.','記憶している内容はありません。','还没有记住的内容。','Rien de mémorisé.','No hay nada guardado.','Chưa ghi nhớ gì.'],
+'지우기':['Delete','削除','删除','Effacer','Borrar','Xóa'],'모두 지우기':['Delete all','すべて削除','全部删除','Tout effacer','Borrar todo','Xóa tất cả'],'한국어':['Korean','韓国語','韩语','coréen','coreano','tiếng Hàn'],
+'기억한 내용을 모두 지웠어요.':['Deleted everything I remembered.','記憶した内容をすべて削除しました。','已删除所有记住的内容。','Toute la mémoire a été effacée.','Borré todo lo que recordaba.','Đã xóa toàn bộ nội dung ghi nhớ.'],
 '← 다른 상황 고르기':['← Choose another situation','← 他の状況を選ぶ','← 选择其他情况','← Autre situation','← Elegir otra situación','← Chọn tình huống khác'],
 '길을 어떻게 고를까요?':['How do you want to choose the route?','ルートをどう選びますか?','你想怎么选择路线?','Comment choisir l’itinéraire ?','¿Cómo quieres elegir la ruta?','Bạn muốn chọn đường thế nào?'],
 '이번 이동을 AI가 기억할까요?':['Should AI remember this trip?','今回の移動をAIに記憶させますか?','要让AI记住这次出行吗?','L’IA doit-elle mémoriser ce trajet ?','¿Quieres que la IA recuerde este viaje?','Có để AI ghi nhớ chuyến này không?'],
@@ -1555,6 +1594,14 @@ const PRE=[
 [/^자주 고른 '(.+?)' 상황을 미리 골라 뒀어요\. 오늘은 다르면 바꿔 주세요\. /,['We preselected "$1", your usual situation. Change it if today is different. ','よく選ぶ「$1」をあらかじめ選んでおきました。今日違う場合は変更してください。','已预先选好你常选的“$1”。今天不同的话请更改。','Nous avons présélectionné « $1 », votre situation habituelle. Changez-la si besoin. ','Preseleccionamos "$1", tu situación habitual. Cámbiala si hoy es distinto. ','Đã chọn sẵn "$1" bạn hay dùng. Hôm nay khác thì hãy đổi. ']]
 ];
 const PAT=[
+[/^(.+?) · (.+) · 약 (.+)$/,['$1 · $2 · about $3','$1 · $2 · 約$3','$1 · $2 · 约$3','$1 · $2 · env. $3','$1 · $2 · unos $3','$1 · $2 · khoảng $3']],
+[/^최근 (\d+)번 중 (\d+)번 이 길로 가셨어요$/,['You took this route $2 of your last $1 trips','最近$1回中$2回このルートで行きました','最近$1次中有$2次走了这条路线','Pris $2 fois sur vos $1 derniers trajets','Tomaste esta ruta $2 de tus últimos $1 viajes','Bạn đã đi lộ trình này $2/$1 chuyến gần đây']],
+[/^마지막 이동: (\d+)월 (\d+)일 (\d+):(\d+)$/,['Last trip: $1/$2 $3:$4','最終移動: $1月$2日 $3:$4','上次出行：$1月$2日 $3:$4','Dernier trajet : $2/$1 à $3:$4','Último viaje: $2/$1 a las $3:$4','Chuyến gần nhất: $2/$1 lúc $3:$4']],
+[/^(.+) 상황에 맞춘 길이에요$/,['A route fitted to "$1"','「$1」に合わせたルートです','根据“$1”定制的路线','Itinéraire adapté à « $1 »','Ruta adaptada a "$1"','Lộ trình phù hợp với "$1"']],
+[/^(.+) · (\d+)번 이동 · 갈림길 학습: (.+)$/,['$1 · $2 trips · junction picks: $3','$1 · $2回 · 分岐点の学習: $3','$1 · $2次 · 岔路学习: $3','$1 · $2 trajets · choix appris : $3','$1 · $2 viajes · cruces aprendidos: $3','$1 · $2 chuyến · ngã rẽ đã học: $3']],
+[/^(.+) · (\d+)번 이동$/,['$1 · $2 trips','$1 · $2回','$1 · $2次','$1 · $2 trajets','$1 · $2 viajes','$1 · $2 chuyến']],
+[/^언어: (.+)$/,['Language: $1','言語: $1','语言: $1','Langue : $1','Idioma: $1','Ngôn ngữ: $1']],
+[/^(.+) 기록을 지웠어요\.$/,['Deleted the "$1" record.','「$1」の記録を削除しました。','已删除“$1”的记录。','Données « $1 » effacées.','Borré el registro de "$1".','Đã xóa dữ liệu "$1".']],
 [/^상황: (.+?) · 고른 길: (.+)$/,['Situation: $1 · route: $2','状況: $1 · 選んだ道: $2','情况: $1 · 选择的路线: $2','Situation : $1 · itinéraire : $2','Situación: $1 · ruta: $2','Tình huống: $1 · đường đã chọn: $2']],
 [/^상황: (.+)$/,['Situation: $1','状況: $1','情况: $1','Situation : $1','Situación: $1','Tình huống: $1']],
 [/^이번 이동을 기억했어요\. 다음엔 (.+) 길을 먼저 안내해요\.$/,['Remembered this trip. Next time we’ll guide you on $1 first.','今回の移動を記憶しました。次回は$1を先に案内します。','已记住这次出行。下次会优先按$1导航。','Trajet mémorisé. La prochaine fois, $1 en priorité.','Viaje recordado. La próxima vez te guiaremos primero por $1.','Đã ghi nhớ chuyến này. Lần sau sẽ ưu tiên chỉ đường $1.']],
@@ -1649,8 +1696,11 @@ function learnPick(dp,k){const key=st.sit;if(!key||!SIT[key]||PROFILES[SIT[key].
 function commitPending(){if(!pending)return;const P=pending;pending=null;if(!P.arrived)return;
   for(const [dp,k] of P.picks){learn[P.sit]=learn[P.sit]||{};learn[P.sit][dp]=learn[P.sit][dp]||{};learn[P.sit][dp][k]=(learn[P.sit][dp][k]||0)+1;}
   if(P.picks.length){saveLearn();renderLearnRow();}
-  sitPref.sit[P.sit]=(sitPref.sit[P.sit]||0)+1;sitPref.lang[P.lang]=(sitPref.lang[P.lang]||0)+1;try{localStorage.setItem('ieum-sitpref',JSON.stringify(sitPref));}catch(e){}}
+  sitPref.sit[P.sit]=(sitPref.sit[P.sit]||0)+1;sitPref.lang[P.lang]=(sitPref.lang[P.lang]||0)+1;try{localStorage.setItem('ieum-sitpref',JSON.stringify(sitPref));}catch(e){}
+  trips.push({sit:P.sit,lang:P.lang,code:P.code||'',at:P.at||Date.now()});saveTrips();}
 function discardPending(){pending=null;}
+let trips=[];try{const v=JSON.parse(localStorage.getItem('ieum-trips')||'[]');if(Array.isArray(v))trips=v.filter(x=>x&&x.sit&&SIT[x.sit]);}catch(e){}
+function saveTrips(){try{localStorage.setItem('ieum-trips',JSON.stringify(trips.slice(-40)));}catch(e){}}
 addEventListener('pagehide',()=>commitPending());
 let memDone=false;
 function pendingSummary(){if(!pending)return'';const S=SIT[pending.sit];const ch={...st.ch};const parts=[`상황: ${S.n}`];if(pending.picks.length)parts.push(`고른 길: ${routeCode(ch)}`);return parts.join(' · ');}
@@ -1692,10 +1742,11 @@ $('#inHow').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#inBack').addEventListener('click',()=>{pickSit=null;pickHow=null;prefill=false;renderIntro();});
 $('#inForeign').addEventListener('click',()=>{pickForeign=!pickForeign;setUiLang(pickForeign?pickLang:'ko');renderIntro();});
 function closeIntro(){$('#intro').hidden=true;requestAnimationFrame(resize);}
-function openIntro(){commitPending();st.playing=false;setPlay();pickSit=st.sit;prefill=false;pickHow=null;pickNoLearn=false;pickForeign=!!st.lang&&st.lang!=='ko';if(pickForeign)pickLang=st.lang;setUiLang(pickForeign?pickLang:'ko');renderIntro();$('#intro').hidden=false;}
+function openIntro(){commitPending();st.playing=false;setPlay();pickSit=st.sit;prefill=false;pickHow=null;pickNoLearn=false;pickForeign=!!st.lang&&st.lang!=='ko';if(pickForeign)pickLang=st.lang;setUiLang(pickForeign?pickLang:'ko');$('#usOther').setAttribute('aria-expanded','false');renderIntro();renderUsual();$('#intro').hidden=false;}
 $('#sitBtn').addEventListener('click',openIntro);
 $('#inSkip').addEventListener('click',()=>{st.lang=pickForeign?pickLang:'ko';setUiLang(st.lang);rebuild(false);setPlay();closeIntro();});
-$('#inStart').addEventListener('click',()=>{
+$('#inStart').addEventListener('click',()=>startTrip());
+function startTrip(){
   const S=SIT[pickSit];if(!S)return;st.sit=pickSit;st.lang=pickForeign?pickLang:'ko';setUiLang(st.lang);st.profile=S.p;st.conn=PROFILES[S.p].conn;st.pref=S.pref;setRun(null);setLearnChip(null);
   const pf=PROFILES[S.p];
   commitPending();st.noLearn=false;syncNoLearn();pending={sit:pickSit,lang:st.lang,picks:[]};memDone=false;$('#mem').hidden=true;
@@ -1708,8 +1759,43 @@ $('#inStart').addEventListener('click',()=>{
   renderProfiles();rebuild(false);renderLearnRow();closeIntro();st.playing=true;setPlay();
   showReply(pf.fixed?`${S.n} 상황이라 ${routeCode(st.ch)} 경로로 멈춤 없이 바로 안내해요.`:pickHow==='learned'?`지난번에 고른 ${routeCode(st.ch)} 길로 바로 안내해요.`:pickHow==='auto'?`추천 경로 ${routeCode(st.ch)}로 멈춤 없이 안내해요.`:'갈림길에 도착하면 멈출게요. 원하는 길을 골라 주세요.');
   if(st.noLearn)showReply($('#replyTx').textContent+' 이번 이동은 AI가 기억하지 않아요.');
-});
-prefillIntro();setUiLang(pickForeign?pickLang:'ko');renderIntro();
+}
+/* ---------- 첫 화면: 내 평소 길 ---------- */
+function usualInfo(){
+  const sit=topOf(sitPref.sit);if(!sit||!SIT[sit])return null;const S=SIT[sit],pf=PROFILES[S.p];
+  const ch=pf.fixed?bestCh(S.p,st.door,S.pref):learnedCh(sit);if(!ch)return null;
+  const code=routeCode(ch),r=buildRoute(S.p,ch,st.door);
+  const mine=trips.filter(x=>x.sit===sit),recent=mine.slice(-5),k=recent.filter(x=>x.code===code).length,last=mine[mine.length-1];
+  return{sit,S,pf,ch,code,time:r.moveTime,n:recent.length,k,last};
+}
+function twoDigit(n){return String(n).padStart(2,'0');}
+function renderUsual(){
+  const u=usualInfo(),box=$('#usual'),more=$('#inMore'),intro=$('#intro');
+  if(!u){box.hidden=true;more.hidden=false;intro.classList.remove('has-usual');return;}
+  box.hidden=false;intro.classList.add('has-usual');
+  $('#usMain').textContent=`${u.S.n} · ${u.code} · 약 ${fmt(u.time)}`;
+  $('#usWhy').textContent=u.n?`최근 ${u.n}번 중 ${u.k}번 이 길로 가셨어요`:(u.pf.fixed?`${u.S.n} 상황에 맞춘 길이에요`:'갈림길에서 고른 기록으로 만든 길이에요');
+  if(u.last){const d=new Date(u.last.at);$('#usWhen').textContent=`마지막 이동: ${d.getMonth()+1}월 ${d.getDate()}일 ${twoDigit(d.getHours())}:${twoDigit(d.getMinutes())}`;$('#usWhen').hidden=false;}else $('#usWhen').hidden=true;
+  const open=$('#usOther').getAttribute('aria-expanded')==='true';more.hidden=!open;$('#usOther').textContent=open?'접기 ▴':'상황 고르기 ▾';
+  renderMem();
+}
+function renderMem(){
+  const box=$('#usMem');if(box.hidden)return;
+  const rows=Object.entries(sitPref.sit).filter(([k])=>SIT[k]).sort((a,b)=>b[1]-a[1]);
+  if(!rows.length&&!Object.keys(learn).length){box.innerHTML='<p class="empty">기억한 내용이 없어요.</p>';return;}
+  const lg=topOf(sitPref.lang);
+  box.innerHTML=rows.map(([k,n])=>{const ch=learnedCh(k);return`<div class="row"><span>${SIT[k].n} · ${n}번 이동${ch?` · 갈림길 학습: ${routeCode(ch)}`:''}</span><button type="button" data-forget="${k}">지우기</button></div>`;}).join('')
+    +(lg?`<div class="row"><span>언어: ${lg==='ko'?'한국어':(LANGS.find(l=>l[0]===lg)||['',lg])[1]}</span></div>`:'')
+    +'<button type="button" class="all" data-forget="*">모두 지우기</button>';
+}
+$('#usMem').addEventListener('click',e=>{const b=e.target.closest('[data-forget]');if(!b)return;const k=b.dataset.forget;
+  if(k==='*'){learn={};saveLearn();sitPref={sit:{},lang:{}};trips=[];saveTrips();try{localStorage.setItem('ieum-sitpref',JSON.stringify(sitPref));}catch(e){}showReply('기억한 내용을 모두 지웠어요.');}
+  else{delete learn[k];saveLearn();delete sitPref.sit[k];trips=trips.filter(x=>x.sit!==k);saveTrips();try{localStorage.setItem('ieum-sitpref',JSON.stringify(sitPref));}catch(e){}showReply(`${SIT[k].n} 기록을 지웠어요.`);}
+  renderLearnRow();prefill=false;renderUsual();if(!usualInfo()){pickSit=null;renderIntro();}});
+$('#usOther').addEventListener('click',()=>{const o=$('#usOther').getAttribute('aria-expanded')!=='true';$('#usOther').setAttribute('aria-expanded',o);renderUsual();});
+$('#usManage').addEventListener('click',()=>{const m=$('#usMem'),o=m.hidden;m.hidden=!o;$('#usManage').setAttribute('aria-expanded',o);renderMem();});
+$('#usGo').addEventListener('click',()=>{const u=usualInfo();if(!u)return;pickSit=u.sit;pickHow=u.pf.fixed?null:'learned';startTrip();});
+prefillIntro();setUiLang(pickForeign?pickLang:'ko');renderIntro();renderUsual();
 rebuild(false);setPlay();resize();requestAnimationFrame(frame);
 }
 })();
