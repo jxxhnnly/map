@@ -1763,10 +1763,10 @@ function startTrip(){
 /* ---------- 첫 화면: 내 평소 길 ---------- */
 function usualInfo(){
   const sit=topOf(sitPref.sit);if(!sit||!SIT[sit])return null;const S=SIT[sit],pf=PROFILES[S.p];
-  const ch=pf.fixed?bestCh(S.p,st.door,S.pref):learnedCh(sit);if(!ch)return null;
+  const lc=pf.fixed?null:learnedCh(sit),ch=lc||bestCh(S.p,st.door,S.pref);if(!ch)return null;
   const code=routeCode(ch),r=buildRoute(S.p,ch,st.door);
   const mine=trips.filter(x=>x.sit===sit),recent=mine.slice(-5),k=recent.filter(x=>x.code===code).length,last=mine[mine.length-1];
-  return{sit,S,pf,ch,code,time:r.moveTime,n:recent.length,k,last};
+  return{sit,S,pf,ch,code,time:r.moveTime,n:recent.length,k,last,learned:!!lc};
 }
 function twoDigit(n){return String(n).padStart(2,'0');}
 function renderUsual(){
@@ -1774,7 +1774,7 @@ function renderUsual(){
   if(!u){box.hidden=true;more.hidden=false;intro.classList.remove('has-usual');return;}
   box.hidden=false;intro.classList.add('has-usual');
   $('#usMain').textContent=`${u.S.n} · ${u.code} · 약 ${fmt(u.time)}`;
-  $('#usWhy').textContent=u.n?`최근 ${u.n}번 중 ${u.k}번 이 길로 가셨어요`:(u.pf.fixed?`${u.S.n} 상황에 맞춘 길이에요`:'갈림길에서 고른 기록으로 만든 길이에요');
+  $('#usWhy').textContent=u.n?`최근 ${u.n}번 중 ${u.k}번 이 길로 가셨어요`:(u.pf.fixed||!u.learned?`${u.S.n} 상황에 맞춘 길이에요`:'갈림길에서 고른 기록으로 만든 길이에요');
   if(u.last){const d=new Date(u.last.at);$('#usWhen').textContent=`마지막 이동: ${d.getMonth()+1}월 ${d.getDate()}일 ${twoDigit(d.getHours())}:${twoDigit(d.getMinutes())}`;$('#usWhen').hidden=false;}else $('#usWhen').hidden=true;
   const open=$('#usOther').getAttribute('aria-expanded')==='true';more.hidden=!open;$('#usOther').textContent=open?'접기 ▴':'상황 고르기 ▾';
   renderMem();
@@ -1794,7 +1794,7 @@ $('#usMem').addEventListener('click',e=>{const b=e.target.closest('[data-forget]
   renderLearnRow();prefill=false;renderUsual();if(!usualInfo()){pickSit=null;renderIntro();}});
 $('#usOther').addEventListener('click',()=>{const o=$('#usOther').getAttribute('aria-expanded')!=='true';$('#usOther').setAttribute('aria-expanded',o);renderUsual();});
 $('#usManage').addEventListener('click',()=>{const m=$('#usMem'),o=m.hidden;m.hidden=!o;$('#usManage').setAttribute('aria-expanded',o);renderMem();});
-$('#usGo').addEventListener('click',()=>{const u=usualInfo();if(!u)return;pickSit=u.sit;pickHow=u.pf.fixed?null:'learned';startTrip();});
+$('#usGo').addEventListener('click',()=>{const u=usualInfo();if(!u)return;pickSit=u.sit;pickHow=u.pf.fixed?null:(u.learned?'learned':'auto');startTrip();});
 prefillIntro();setUiLang(pickForeign?pickLang:'ko');renderIntro();renderUsual();
 rebuild(false);setPlay();resize();requestAnimationFrame(frame);
 }
