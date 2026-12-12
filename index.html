@@ -1715,7 +1715,7 @@ $('#learnChip').addEventListener('click',()=>{setLearnChip(null);setMode('choose
 let pickSit=null,pickForeign=false,pickHow=null,pickNoLearn=false,pickLang='en',prefill=false;
 let sitPref={sit:{},lang:{}};try{const v=JSON.parse(localStorage.getItem('ieum-sitpref')||'{}');if(v&&v.sit)sitPref={sit:v.sit||{},lang:v.lang||{}};}catch(e){}
 const topOf=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:null;};
-function prefillIntro(){const sp=topOf(sitPref.sit);if(sp&&SIT[sp]){pickSit=sp;prefill=true;}const lg=topOf(sitPref.lang);if(lg){if(lg==='ko')pickForeign=false;else{pickForeign=true;pickLang=lg;}}}
+function prefillIntro(){const sp=topOf(sitPref.sit);if(sp&&SIT[sp]){pickSit=sp;prefill=true;}pickForeign=false;}
 $('#inLangs').innerHTML=LANGS.map(([c,n])=>`<button type="button" data-l="${c}" lang="${c}" aria-pressed="false">${n}</button>`).join('');
 $('#inLangs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickLang=b.dataset.l;setUiLang(pickLang);renderIntro();});
 function renderIntro(){
