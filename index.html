@@ -330,6 +330,7 @@ body.imm .banner .dist{font-size:1.05rem}
 .in-lang-hint{font-size:.72rem;color:#b9ccd8}
 .in-langs{display:flex;flex-wrap:wrap;gap:6px}
 .in-langs button{border:1px solid #ffffff45;background:#0f2230e6;color:#fff;border-radius:999px;padding:7px 13px;font:600 .84rem var(--f-body);cursor:pointer}
+.in-langs .ko-back{background:transparent;border-style:dashed;border-color:#ffffff80;color:#e9f1f7;margin-left:auto}
 .in-langs button[aria-pressed="true"]{background:#1366d3;border-color:#a5ceff}
 .in-flag{font-weight:700;font-size:.86rem;align-self:flex-start}
 .in-learn{margin:0;font-size:.82rem;color:#e6f0f6;background:#ffffff14;border-radius:10px;padding:8px 10px;line-height:1.5}
@@ -1700,7 +1701,7 @@ function tr(t){
 }
 function trStr(s){if(uiLang==='ko'||!s||!HAN.test(s))return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);return m[1]+tr(m[2])+m[3];}
 const TATTR=['aria-label','placeholder','alt','title'];
-function trText(n){if(n.nodeValue===n.__tr)return;n.__ko=n.nodeValue;const o=trStr(n.__ko);n.__tr=o;if(o!==n.nodeValue)n.nodeValue=o;}
+function trText(n){if(n.nodeValue===n.__tr)return;if(n.parentElement&&n.parentElement.closest('[data-notr]'))return;n.__ko=n.nodeValue;const o=trStr(n.__ko);n.__tr=o;if(o!==n.nodeValue)n.nodeValue=o;}
 function trAttr(el,a){const v=el.getAttribute(a);if(v==null)return;el.__ta=el.__ta||{};if(v===el.__ta[a+'_t'])return;el.__ta[a]=v;const o=trStr(v);el.__ta[a+'_t']=o;if(o!==v)el.setAttribute(a,o);}
 function trTree(root){if(root.nodeType===3){trText(root);return;}if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE')return;
   for(const a of TATTR)if(root.hasAttribute(a))trAttr(root,a);
@@ -1753,8 +1754,8 @@ let pickSit=null,pickForeign=false,pickHow=null,pickNoLearn=false,pickLang='en',
 let sitPref={sit:{},lang:{}};try{const v=JSON.parse(localStorage.getItem('ieum-sitpref')||'{}');if(v&&v.sit)sitPref={sit:v.sit||{},lang:v.lang||{}};}catch(e){}
 const topOf=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:null;};
 function prefillIntro(){const sp=topOf(sitPref.sit);if(sp&&SIT[sp]){pickSit=sp;prefill=true;}pickForeign=false;}
-$('#inLangs').innerHTML=LANGS.map(([c,n])=>`<button type="button" data-l="${c}" lang="${c}" aria-pressed="false">${n}</button>`).join('');
-$('#inLangs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickLang=b.dataset.l;setUiLang(pickLang);renderIntro();});
+$('#inLangs').innerHTML=LANGS.map(([c,n])=>`<button type="button" data-l="${c}" lang="${c}" aria-pressed="false">${n}</button>`).join('')+'<button type="button" class="ko-back" data-ko="1" lang="ko" data-notr>← 한국어로 돌아가기</button>';
+$('#inLangs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ko){pickForeign=false;setUiLang('ko');renderIntro();$('#inForeign').focus();return;}pickLang=b.dataset.l;setUiLang(pickLang);renderIntro();});
 function renderIntro(){
   [...$('#inSit').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===pickSit));
   $('#inForeign').setAttribute('aria-pressed',pickForeign);$('#inLangs').hidden=!pickForeign;[...$('#inLangs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===pickLang));$('#inForeign').textContent=pickForeign?`외국인이에요 · ${(LANGS.find(l=>l[0]===pickLang)||LANGS[0])[1]}`:'외국인이에요 · Foreign visitor';$('#inStart').disabled=!pickSit;
